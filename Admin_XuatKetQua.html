@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xuất kết quả - Feedback Online</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* CSS đồng nhất với hệ thống Admin */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; display: flex; flex-direction: column; min-height: 100vh; background-color: #f4f7f6; }
+        header { background-color: #007bff; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .logo { cursor: pointer; font-size: 24px; font-weight: bold; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .btn-header { background: #ffffff; color: #007bff; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-logout { background: #dc3545; color: white; }
+
+        .container { display: flex; flex: 1; }
+        nav { width: 250px; background-color: #343a40; color: white; min-height: calc(100vh - 110px); padding-top: 20px; }
+        nav a { display: flex; align-items: center; padding: 12px 20px; color: #adb5bd; text-decoration: none; transition: 0.3s; }
+        nav a:hover, nav a.active { background-color: #495057; color: white; }
+        nav i { margin-right: 15px; width: 20px; text-align: center; }
+
+        main { flex: 1; padding: 40px; background-color: white; margin: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .screen-title { color: black; font-size: 24px; margin-bottom: 25px; font-weight: bold; }
+
+        /* Form elements */
+        .control-bar { display: flex; align-items: center; gap: 20px; margin-bottom: 30px; }
+        .combobox-lop { padding: 10px; border: 1px solid #ccc; border-radius: 4px; min-width: 250px; font-size: 16px; }
+        .btn-xuat { background-color: #28a745; color: white; padding: 10px 30px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 16px; transition: 0.3s; }
+        .btn-xuat:hover { background-color: #218838; }
+
+        /* Table định dạng */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        table th, table td { border: 1px solid #dee2e6; padding: 12px; text-align: left; }
+        table th { background-color: #e9ecef; color: #333; }
+        .text-center { text-align: center; }
+
+        footer { background-color: #e9ecef; color: #6c757d; text-align: center; padding: 15px; font-size: 14px; border-top: 1px solid #dee2e6; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo" onclick="location.href='Admin_Homepage.html'"><i class="fas fa-comments"></i> FB Online</div>
+        <div class="header-right">
+            <span>Chào, <strong id="adminNameDisplay">Admin</strong></span>
+            <button class="btn-header btn-logout" onclick="handleLogout()">Đăng xuất</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <nav>
+            <a href="Admin_Homepage.html"><i class="fas fa-home"></i> Trang chủ</a>
+            <a href="Admin_QuanLy_Lop.html"><i class="fas fa-chalkboard"></i> Lớp</a>
+            <a href="Admin_QuanLy_HocVien.html"><i class="fas fa-user-graduate"></i> Học viên</a>
+            <a href="Admin_QuanLy_Trainer.html"><i class="fas fa-user-tie"></i> Trainer</a>
+            <a href="Admin_QuanLy_Topic.html"><i class="fas fa-book"></i> Topic</a>
+            <a href="Admin_QuanLy_Template.html"><i class="fas fa-file-alt"></i> Template</a>
+            <a href="Admin_QuanLy_GanTopic.html"><i class="fas fa-link"></i> Gán topic</a>
+            <a href="Admin_QuanLy_HocVienChuaFB.html"><i class="fas fa-user-clock"></i> Học viên chưa FB</a>
+            <a href="Admin_XuatKetQua.html" class="active"><i class="fas fa-file-export"></i> Xuất kết quả</a>
+            <a href="Admin_XoaToanBo.html"><i class="fas fa-trash-alt"></i> Xóa toàn bộ</a>
+        </nav>
+
+        <main>
+            <div class="screen-title">Xuất kết quả</div>
+
+            <div class="control-bar">
+                <select id="lopSelect" class="combobox-lop" onchange="loadTopicTable()">
+                    <option value="">-- Chọn lớp --</option>
+                </select>
+                <button class="btn-xuat" onclick="handleExportExcel()">Xuất</button>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">STT</th>
+                        <th>Topic</th>
+                        <th style="width: 100px;" class="text-center">Chọn</th>
+                    </tr>
+                </thead>
+                <tbody id="topicTableBody">
+                    <!-- Dữ liệu render từ DB -->
+                </tbody>
+            </table>
+        </main>
+    </div>
+
+    <footer>
+        © 2024 Hệ thống Feedback Online - Thiết kế cho Quản trị viên. Phiên bản 1.0.0
+    </footer>
+
+    <script>
+        const dbName = "FeedbackOnlineDB";
+        let db;
+
+        window.onload = function() {
+            // Kiểm tra đăng nhập
+            const loggedInUser = sessionStorage.getItem("adminLoggedIn");
+            if (!loggedInUser) {
+                alert("Vui lòng đăng nhập!");
+                window.location.href = "Admin_Login.html";
+                return;
+            }
+            document.getElementById("adminNameDisplay").innerText = loggedInUser;
+
+            const request = indexedDB.open(dbName, 1);
+            request.onsuccess = (event) => {
+                db = event.target.result;
+                loadClasses();
+            };
+        };
+
+        // 1. Tải danh sách lớp (Status = 1)
+        function loadClasses() {
+            const select = document.getElementById('lopSelect');
+            const transaction = db.transaction(["LOP"], "readonly");
+            const store = transaction.objectStore("LOP");
+            store.getAll().onsuccess = (e) => {
+                e.target.result.filter(l => l.Status === 1).forEach(lop => {
+                    const opt = document.createElement('option');
+                    opt.value = lop.MaLop;
+                    opt.textContent = lop.TenLop;
+                    select.appendChild(opt);
+                });
+            };
+        }
+
+        // 2. Tải bảng Topic tương ứng với lớp được chọn
+        async function loadTopicTable() {
+            const maLop = document.getElementById('lopSelect').value;
+            const tableBody = document.getElementById('topicTableBody');
+            tableBody.innerHTML = '';
+            if (!maLop) return;
+
+            const transaction = db.transaction(["GANTOPIC", "TOPIC"], "readonly");
+            const ganStore = transaction.objectStore("GANTOPIC");
+            const topicStore = transaction.objectStore("TOPIC");
+
+            ganStore.getAll().onsuccess = (e) => {
+                const list = e.target.result.filter(item => item.MaLop === maLop);
+                let stt = 1;
+                list.forEach(item => {
+                    topicStore.get(item.MaTopic).onsuccess = (ev) => {
+                        const topic = ev.target.result;
+                        if (topic && topic.Status === 1) {
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td>${stt++}</td>
+                                <td>${topic.TenTopic}</td>
+                                <td class="text-center">
+                                    <input type="checkbox" class="topic-checkbox" value="${topic.MaTopic}">
+                                </td>
+                            `;
+                            tableBody.appendChild(row);
+                        }
+                    };
+                });
+            };
+        }
+
+        // 3. Logic xuất Excel [Yêu cầu mô tả của bạn]
+        async function handleExportExcel() {
+            const maLop = document.getElementById('lopSelect').value;
+            const selectedTopics = Array.from(document.querySelectorAll('.topic-checkbox:checked')).map(cb => cb.value);
+
+            if (!maLop || selectedTopics.length === 0) {
+                alert("Vui lòng chọn lớp và ít nhất một Topic để xuất!");
+                return;
+            }
+
+            // Mở transaction lấy toàn bộ dữ liệu cần thiết
+            const transaction = db.transaction(["LOP", "TOPIC", "TRAINER", "GANTOPIC", "FEEDBACK", "CHITIETFEEDBACK", "CAUHOI", "HOCVIEN"], "readonly");
+
+            // Hàm tiện ích để lấy data
+            const getData = (storeName) => new Promise(res => transaction.objectStore(storeName).getAll().onsuccess = e => res(e.target.result));
+
+            const [allLop, allTopics, allTrainers, allGan, allFeedback, allDetails, allCauHoi, allHocVien] = await Promise.all([
+                getData("LOP"), getData("TOPIC"), getData("TRAINER"), getData("GANTOPIC"),
+                getData("FEEDBACK"), getData("CHITIETFEEDBACK"), getData("CAUHOI"), getData("HOCVIEN")
+            ]);
+
+            const currentLop = allLop.find(l => l.MaLop === maLop);
+            const templateQuestions = allCauHoi.filter(q => q.MaTemplate === currentLop.MaTemplate);
+
+            // Bắt đầu xây dựng nội dung Excel (Dạng HTML table để giữ format bôi đậm)
+            let excelContent = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+                <head><meta charset="UTF-8"></head>
+                <body>
+            `;
+
+            for (const maTopic of selectedTopics) {
+                const topic = allTopics.find(t => t.MaTopic === maTopic);
+                const ganInfo = allGan.find(g => g.MaLop === maLop && g.MaTopic === maTopic);
+                const trainer = allTrainers.find(tr => tr.MaTrainer === ganInfo.MaTrainer);
+
+                // --- Dòng 1 của block ---
+                excelContent += `
+                    <table>
+                        <tr>
+                            <td><b>Topic</b></td>
+                            <td>${topic.TenTopic}</td>
+                            <td></td>
+                            <td><b>Trainer</b></td>
+                            <td>Account:${trainer.MaTrainer} Name:${trainer.TenTrainer}</td>
+                        </tr>
+                        <tr><td colspan="5"></td></tr> <!-- Dòng 2 trống -->
+                        <tr>
+                            <td><b>Account</b></td>
+                            <td><b>Name</b></td>
+                `;
+
+                // Header các tiêu chí dynamic [Yêu cầu mô tả]
+                templateQuestions.forEach((q, index) => {
+                    excelContent += `<td><b>Tiêu chí ${index + 1}</b></td>`;
+                });
+                excelContent += `<td><b>Note</b></td></tr>`;
+
+                // --- Dòng dữ liệu học viên (Dòng 4 trở đi) ---
+                const listFB = allFeedback.filter(fb => fb.MaLop === maLop && fb.MaTopic === maTopic);
+                listFB.forEach(fb => {
+                    const hocVien = allHocVien.find(h => h.MaHocVien === fb.MaHocVien);
+                    excelContent += `<tr><td>${hocVien.MaHocVien}</td><td>${hocVien.TenHocVien}</td>`;
+
+                    templateQuestions.forEach(q => {
+                        const detail = allDetails.find(d => d.MaFeedback === fb.MaFeedback && d.MaCauHoi === q.MaCauHoi);
+                        excelContent += `<td>${detail ? detail.Diem : ''}</td>`;
+                    });
+
+                    // Cột Note ở cuối cùng
+                    const firstDetail = allDetails.find(d => d.MaFeedback === fb.MaFeedback);
+                    excelContent += `<td>${firstDetail ? (firstDetail.GhiChu || '') : ''}</td></tr>`;
+                });
+
+                excelContent += `
+                    <tr><td colspan="5"></td></tr>
+                    <tr><td colspan="5"></td></tr> <!-- 2 dòng trống cuối block -->
+                    </table>
+                `;
+            }
+
+            excelContent += `</body></html>`;
+
+            // Xuất file
+            const blob = new Blob([excelContent], { type: 'application/vnd.ms-excel' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `KetQuaFeedback_${maLop}.xls`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function handleLogout() {
+            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+                sessionStorage.removeItem("adminLoggedIn");
+                window.location.href = "Admin_Login.html";
+            }
+        }
+    </script>
+</body>
+</html>

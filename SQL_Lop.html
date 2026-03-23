@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Lop Query Tool - Feedback Online</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f4f7f6; }
+        /* Label hiển thị tên màn hình màu đen */
+        .screen-title { color: black; font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+        
+        table { width: 100%; border-collapse: collapse; background-color: white; margin-bottom: 20px; }
+        table, th, td { border: 1px solid #dee2e6; }
+        th, td { padding: 12px; text-align: left; }
+        th { background-color: #e9ecef; }
+
+        /* Định dạng bảng truy vấn */
+        .query-table td:first-child { background-color: #f9f9f9; font-family: "Courier New", Courier, monospace; }
+        .query-table td:last-child { width: 100px; text-align: center; }
+        
+        .input-sql { padding: 6px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; width: 200px; }
+        
+        button { 
+            padding: 8px 15px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            background-color: #007bff; 
+            color: white; 
+            border: none; 
+            border-radius: 4px; 
+            transition: 0.3s;
+        }
+        button:hover { background-color: #0056b3; }
+        
+        hr { border: 0; border-top: 2px solid #333; margin: 30px 0; }
+        
+        /* Hiệu ứng cho kết quả */
+        .no-data { text-align: center; color: #888; padding: 20px; }
+    </style>
+</head>
+<body>
+
+    <!-- Tiêu đề màn hình [3] -->
+    <div class="screen-title">Truy vấn SQL cho bảng Lop</div>
+
+    <!-- Table thứ nhất: Chứa các câu lệnh SQL -->
+    <table class="query-table">
+        <tbody>
+            <!-- Hàng 1: Lấy toàn bộ [4] -->
+            <tr>
+                <td>Select * from LOP order by MaLop</td>
+                <td><button onclick="handleQueryAll()">RUN</button></td>
+            </tr>
+            <!-- Hàng 2: Lọc theo MaLop [4] -->
+            <tr>
+                <td>
+                    Select * from LOP where MaLop = 
+                    <input type="text" id="textbox2" class="input-sql" placeholder="Nhập mã lớp...">
+                </td>
+                <td><button onclick="handleQueryByMaLop()">RUN</button></td>
+            </tr>
+            <!-- Hàng 3: Tìm kiếm tương đối TenLop -->
+            <tr>
+                <td>
+                    Select * from LOP where TenLop = 
+                    <input type="text" id="textbox3" class="input-sql" placeholder="Nhập tên lớp...">
+                </td>
+                <td><button onclick="handleQueryByTenLop()">RUN</button></td>
+            </tr>
+            <!-- Hàng 4: Lọc theo MaTemplate -->
+            <tr>
+                <td>
+                    Select * from LOP where MaTemplate = 
+                    <input type="text" id="textbox4" class="input-sql" placeholder="Nhập mã template...">
+                </td>
+                <td><button onclick="handleQueryByTemplate()">RUN</button></td>
+            </tr>
+            <!-- Hàng 5: Lọc theo Status -->
+            <tr>
+                <td>
+                    Select * from LOP where Status = 
+                    <input type="text" id="textbox5" class="input-sql" placeholder="0 hoặc 1">
+                </td>
+                <td><button onclick="handleQueryByStatus()">RUN</button></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Đường kẻ ngang [5] -->
+    <hr>
+
+    <!-- Table thứ hai: Hiển thị kết quả [5] -->
+    <table>
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Mã lớp</th>
+                <th>Tên lớp</th>
+                <th>Mã template</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="resultBody">
+            <tr><td colspan="5" class="no-data">Chưa có dữ liệu truy vấn.</td></tr>
+        </tbody>
+    </table>
+
+    <script>
+        const dbName = "FeedbackOnlineDB";
+        let db;
+
+        // Mở kết nối Database [6]
+        const request = indexedDB.open(dbName, 1);
+        request.onsuccess = (event) => {
+            db = event.target.result;
+            console.log("Database opened for SQL_Lop");
+        };
+        request.onerror = (event) => {
+            console.error("Database error: " + event.target.errorCode);
+        };
+
+        // Hàm render dữ liệu ra bảng kết quả [7]
+        function renderTable(data) {
+            const tbody = document.getElementById('resultBody');
+            tbody.innerHTML = ''; 
+
+            if (!data || (Array.isArray(data) && data.length === 0)) {
+                tbody.innerHTML = '<tr><td colspan="5" class="no-data">Không tìm thấy kết quả phù hợp.</td></tr>';
+                return;
+            }
+
+            const dataArray = Array.isArray(data) ? data : [data];
+            dataArray.forEach((item, index) => {
+                const row = `<tr>
+                    <td>${index + 1}</td>
+                    <td>${item.MaLop}</td>
+                    <td>${item.TenLop}</td>
+                    <td>${item.MaTemplate}</td>
+                    <td>${item.Status}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // Button 1: Lấy toàn bộ (Tự động sắp xếp theo MaLop vì là KeyPath) [2, 8]
+        function handleQueryAll() {
+            const transaction = db.transaction(["LOP"], "readonly");
+            const store = transaction.objectStore("LOP");
+            store.getAll().onsuccess = (e) => renderTable(e.target.result);
+        }
+
+        // Button 2: Tìm chính xác theo MaLop [9]
+        function handleQueryByMaLop() {
+            const val = document.getElementById('textbox2').value.trim();
+            if (!val) { alert("Vui lòng nhập mã lớp!"); return; }
+            const transaction = db.transaction(["LOP"], "readonly");
+            const store = transaction.objectStore("LOP");
+            store.get(val).onsuccess = (e) => renderTable(e.target.result);
+        }
+
+        // Button 3: Tìm tương đối theo TenLop [10]
+        function handleQueryByTenLop() {
+            const val = document.getElementById('textbox3').value.trim().toLowerCase();
+            if (!val) { alert("Vui lòng nhập nội dung tên lớp!"); return; }
+            const transaction = db.transaction(["LOP"], "readonly");
+            const store = transaction.objectStore("LOP");
+            store.getAll().onsuccess = (e) => {
+                const results = e.target.result.filter(item => 
+                    item.TenLop.toLowerCase().includes(val)
+                );
+                renderTable(results);
+            };
+        }
+
+        // Button 4: Tìm theo MaTemplate (Sử dụng Index) [11, 12]
+        function handleQueryByTemplate() {
+            const val = document.getElementById('textbox4').value.trim();
+            if (!val) { alert("Vui lòng nhập mã template!"); return; }
+            const transaction = db.transaction(["LOP"], "readonly");
+            const store = transaction.objectStore("LOP");
+            const index = store.index("MaTemplate");
+            index.getAll(IDBKeyRange.only(val)).onsuccess = (e) => renderTable(e.target.result);
+        }
+
+        // Button 5: Tìm theo Status
+        function handleQueryByStatus() {
+            const val = document.getElementById('textbox5').value.trim();
+            if (val === "") { alert("Vui lòng nhập status (0 hoặc 1)!"); return; }
+            const transaction = db.transaction(["LOP"], "readonly");
+            const store = transaction.objectStore("LOP");
+            store.getAll().onsuccess = (e) => {
+                const results = e.target.result.filter(item => 
+                    item.Status.toString() === val
+                );
+                renderTable(results);
+            };
+        }
+    </script>
+</body>
+</html>

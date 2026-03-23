@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Homepage - Feedback Online</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; display: flex; flex-direction: column; min-height: 100vh; background-color: #f4f7f6; }
+        header { background-color: #007bff; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .logo { cursor: pointer; font-size: 24px; font-weight: bold; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .btn-header { background: #ffffff; color: #007bff; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-header:hover { background: #e2e6ea; }
+        .btn-logout { background: #dc3545; color: white; }
+        .btn-logout:hover { background: #c82333; }
+        .container { display: flex; flex: 1; }
+        nav { width: 250px; background-color: #343a40; color: white; min-height: calc(100vh - 110px); padding-top: 20px; }
+        nav a { display: flex; align-items: center; padding: 12px 20px; color: #adb5bd; text-decoration: none; transition: 0.3s; }
+        nav a:hover { background-color: #495057; color: white; }
+        nav i { margin-right: 15px; width: 20px; text-align: center; }
+        main { flex: 1; padding: 40px; text-align: center; }
+        .welcome-msg { font-size: 28px; color: #333; margin-top: 50px; font-weight: bold; }
+        footer { background-color: #e9ecef; color: #6c757d; text-align: center; padding: 15px; font-size: 14px; border-top: 1px solid #dee2e6; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo" onclick="location.href='Admin_Homepage.html'">
+            <i class="fas fa-comments"></i> FB Online
+        </div>
+        <div class="header-right">
+            <span>Chào, <strong id="adminNameDisplay">Admin</strong></span>
+            <button class="btn-header" onclick="alert('Tính năng đổi mật khẩu đang phát triển')">Đổi mật khẩu</button>
+            <button class="btn-header btn-logout" onclick="handleLogout()">Đăng xuất</button>
+        </div>
+    </header>
+    <div class="container">
+        <nav>
+            <a href="Admin_Homepage.html"><i class="fas fa-home"></i> Trang chủ</a>
+            <a href="Admin_QuanLy_Lop.html"><i class="fas fa-chalkboard"></i> Lớp</a>
+            <a href="Admin_QuanLy_HocVien.html"><i class="fas fa-user-graduate"></i> Học viên</a>
+            <a href="Admin_QuanLy_Trainer.html"><i class="fas fa-user-tie"></i> Trainer</a>
+            <a href="Admin_QuanLy_Topic.html"><i class="fas fa-book"></i> Topic</a>
+            <a href="Admin_QuanLy_Template.html"><i class="fas fa-file-alt"></i> Template</a>
+            <a href="Admin_QuanLy_GanTopic.html"><i class="fas fa-link"></i> Gán topic</a>
+            <a href="Admin_QuanLy_HocVienChuaFB.html"><i class="fas fa-user-clock"></i> Học viên chưa FB</a>
+            <a href="Admin_XuatKetQua.html"><i class="fas fa-file-export"></i> Xuất kết quả</a>
+            <a href="Admin_XoaToanBo.html"><i class="fas fa-trash-alt"></i> Xóa toàn bộ</a>
+        </nav>
+        <main>
+            <h1 class="welcome-msg">Chào mừng bạn đến với hệ thống Feedback Online!</h1>
+        </main>
+    </div>
+    <footer>
+        © 2024 Hệ thống Feedback Online - Thiết kế cho Quản trị viên. Phiên bản 1.0.0. [7]
+    </footer>
+
+    <script>
+        // Kiểm tra quyền truy cập ngay khi tải trang [7]
+        window.onload = function() {
+            const loggedInUser = sessionStorage.getItem("adminLoggedIn"); [1]
+
+            if (!loggedInUser) {
+                // Nếu không tìm thấy thông tin đăng nhập, đẩy về trang login [8]
+                alert("Vui lòng đăng nhập để truy cập hệ thống!");
+                window.location.href = "Admin_Login.html";
+            } else {
+                // Hiển thị tên Admin đã đăng nhập [8]
+                document.getElementById("adminNameDisplay").innerText = loggedInUser;
+            }
+        };
+
+        function handleLogout() {
+            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+                // Xóa trạng thái đăng nhập khi thoát [8]
+                sessionStorage.removeItem("adminLoggedIn");
+                window.location.href = "Admin_Login.html"; [1]
+            }
+        }
+    </script>
+</body>
+</html>

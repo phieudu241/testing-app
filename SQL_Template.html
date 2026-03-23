@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Template Query Tool</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f4f7f6; }
+        
+        /* Label hiển thị tên màn hình màu đen [Mô tả query] */
+        .screen-title { color: black; font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+
+        table { width: 100%; border-collapse: collapse; background-color: white; margin-bottom: 20px; }
+        table, th, td { border: 1px solid #dee2e6; }
+        th, td { padding: 12px; text-align: left; }
+        th { background-color: #e9ecef; }
+
+        /* Style cho các hàng truy vấn */
+        .query-table td:last-child { width: 100px; text-align: center; }
+        .input-sql { width: 150px; padding: 5px; border: 1px solid #ccc; border-radius: 4px; }
+        
+        button { 
+            padding: 8px 15px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            background-color: #007bff; 
+            color: white; 
+            border: none; 
+            border-radius: 4px;
+        }
+        button:hover { background-color: #0056b3; }
+
+        hr { border: 0; border-top: 2px solid #333; margin: 30px 0; }
+    </style>
+</head>
+<body>
+
+    <!-- Tên màn hình [Mô tả query] -->
+    <div class="screen-title">Truy vấn SQL cho bảng Template</div>
+
+    <!-- Table thứ nhất: Chứa các câu lệnh SQL [Mô tả query] -->
+    <table class="query-table">
+        <tbody>
+            <!-- Hàng 1: Select toàn bộ -->
+            <tr>
+                <td>Select * from Template order by MaTemplate</td>
+                <td><button onclick="handleQueryAll()">RUN</button></td> <!-- Button số 1 -->
+            </tr>
+            <!-- Hàng 2: Select theo mã -->
+            <tr>
+                <td>
+                    Select * from Template where MaTemplate = 
+                    <input type="text" id="textbox2" class="input-sql" placeholder="Nhập mã..."> <!-- Textbox số 2 -->
+                </td>
+                <td><button onclick="handleQueryById()">RUN</button></td> <!-- Button số 2 -->
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Đường kẻ ngang [Mô tả query] -->
+    <hr>
+
+    <!-- Table thứ hai: Hiển thị kết quả [Mô tả query] -->
+    <table id="resultTable">
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Mã Template</th>
+                <th>Tên Template</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="resultBody">
+            <!-- Dữ liệu sẽ hiển thị ở đây -->
+        </tbody>
+    </table>
+
+    <script>
+        const dbName = "FeedbackOnlineDB";
+        let db;
+
+        // Mở kết nối Database [3, 4]
+        const request = indexedDB.open(dbName, 1);
+        request.onsuccess = (event) => {
+            db = event.target.result;
+            console.log("Database opened for SQL_Template");
+        };
+
+        request.onerror = (event) => {
+            console.error("Database error: " + event.target.errorCode);
+        };
+
+        // Hàm hiển thị dữ liệu ra Table thứ 2 [Mô tả query]
+        function renderTable(data) {
+            const tbody = document.getElementById('resultBody');
+            tbody.innerHTML = ''; // Xóa dữ liệu cũ
+
+            if (!data) return;
+
+            // Nếu dữ liệu là một mảng (kết quả của getAll)
+            if (Array.isArray(data)) {
+                data.forEach((item, index) => {
+                    const row = `<tr>
+                        <td>${index + 1}</td>
+                        <td>${item.MaTemplate}</td>
+                        <td>${item.TenTemplate}</td>
+                        <td>${item.Status}</td>
+                    </tr>`;
+                    tbody.innerHTML += row;
+                });
+            } else {
+                // Nếu dữ liệu là 1 object (kết quả của get theo ID)
+                const row = `<tr>
+                    <td>1</td>
+                    <td>${data.MaTemplate}</td>
+                    <td>${data.TenTemplate}</td>
+                    <td>${data.Status}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            }
+        }
+
+        // Xử lý Button số 1: Lấy toàn bộ [Mô tả query]
+        function handleQueryAll() {
+            const transaction = db.transaction(["TEMPLATE"], "readonly");
+            const store = transaction.objectStore("TEMPLATE");
+            const request = store.getAll(); // IndexedDB tự sắp xếp theo keyPath MaTemplate [5, 6]
+
+            request.onsuccess = () => {
+                renderTable(request.result);
+            };
+        }
+
+        // Xử lý Button số 2: Lọc theo MaTemplate [Mô tả query]
+        function handleQueryById() {
+            const searchId = document.getElementById('textbox2').value.trim();
+            if (!searchId) {
+                alert("Vui lòng nhập Mã Template vào textbox!");
+                return;
+            }
+
+            const transaction = db.transaction(["TEMPLATE"], "readonly");
+            const store = transaction.objectStore("TEMPLATE");
+            const request = store.get(searchId);
+
+            request.onsuccess = () => {
+                if (request.result) {
+                    renderTable(request.result);
+                } else {
+                    alert("Không tìm thấy Template với mã này.");
+                    document.getElementById('resultBody').innerHTML = '';
+                }
+            };
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL CauHoi Query Tool</title>
+    <style>
+        /* CSS định dạng giao diện đồng nhất với các màn hình truy vấn SQL [3, 4] */
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f4f7f6; }
+        
+        /* Label hiển thị tên màn hình màu đen */
+        .screen-title { color: black; font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+        
+        table { width: 100%; border-collapse: collapse; background-color: white; margin-bottom: 20px; }
+        table, th, td { border: 1px solid #dee2e6; }
+        th, td { padding: 12px; text-align: left; }
+        th { background-color: #e9ecef; }
+        
+        /* Định dạng bảng truy vấn */
+        .query-table td:last-child { width: 100px; text-align: center; }
+        .input-sql { width: 250px; padding: 6px; border: 1px solid #ccc; border-radius: 4px; }
+        
+        button {
+            padding: 8px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        button:hover { background-color: #0056b3; }
+        
+        /* Đường kẻ ngang phân cách [4] */
+        hr { border: 0; border-top: 2px solid #333; margin: 30px 0; }
+        
+        .text-center { text-align: center; }
+    </style>
+</head>
+<body>
+
+    <!-- Tên màn hình -->
+    <div class="screen-title">Truy vấn SQL cho bảng CAUHOI</div>
+
+    <!-- Table thứ nhất: Các câu lệnh SQL truy vấn -->
+    <table class="query-table">
+        <tbody>
+            <!-- Hàng 1: Truy vấn toàn bộ -->
+            <tr>
+                <td>Select * from CAUHOI order by MaCauHoi</td>
+                <td><button onclick="handleQueryAll()">RUN</button></td> <!-- Button số 1 -->
+            </tr>
+            <!-- Hàng 2: Truy vấn theo MaTemplate -->
+            <tr>
+                <td>
+                    Select * from CAUHOI where MaTemplate = 
+                    <input type="text" id="textbox2" class="input-sql" placeholder="Nhập mã template...">
+                </td>
+                <td><button onclick="handleQueryByTemplate()">RUN</button></td> <!-- Button số 2 -->
+            </tr>
+            <!-- Hàng 3: Truy vấn theo TenCauHoi (Tìm kiếm tương đối) -->
+            <tr>
+                <td>
+                    Select * from CAUHOI where TenCauHoi = 
+                    <input type="text" id="textbox3" class="input-sql" placeholder="Nhập nội dung câu hỏi...">
+                </td>
+                <td><button onclick="handleQueryByName()">RUN</button></td> <!-- Button số 3 -->
+            </tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <!-- Table thứ hai: Hiển thị kết quả (6 cột) [Mô tả query] -->
+    <table id="resultTable">
+        <thead>
+            <tr>
+                <th style="width: 50px;">STT</th>
+                <th>Mã câu hỏi</th>
+                <th>Mã template</th>
+                <th style="width: 130px;">Điểm tối thiểu</th>
+                <th style="width: 130px;">Điểm tối đa</th>
+                <th>Tên câu hỏi</th>
+            </tr>
+        </thead>
+        <tbody id="resultBody">
+            <!-- Dữ liệu render từ Javascript -->
+        </tbody>
+    </table>
+
+    <script>
+        const dbName = "FeedbackOnlineDB";
+        let db;
+
+        // Mở kết nối Database [5, 6]
+        const request = indexedDB.open(dbName, 1);
+        request.onsuccess = (event) => {
+            db = event.target.result;
+            console.log("Database opened for SQL_CauHoi");
+        };
+
+        // Hàm render dữ liệu vào bảng kết quả với STT tự tăng [7]
+        function renderTable(data) {
+            const tbody = document.getElementById('resultBody');
+            tbody.innerHTML = ''; 
+            if (!data || (Array.isArray(data) && data.length === 0)) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center">Không có dữ liệu hiển thị</td></tr>';
+                return;
+            }
+
+            const list = Array.isArray(data) ? data : [data];
+            list.forEach((item, index) => {
+                const row = `<tr>
+                    <td class="text-center">${index + 1}</td>
+                    <td>${item.MaCauHoi}</td>
+                    <td>${item.MaTemplate}</td>
+                    <td>${item.DiemToiThieu}</td>
+                    <td>${item.DiemToiDa}</td>
+                    <td>${item.TenCauHoi}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // Button 1: Lấy toàn bộ, sắp xếp tăng dần theo MaCauHoi (KeyPath) [2, 8]
+        function handleQueryAll() {
+            const transaction = db.transaction(["CAUHOI"], "readonly");
+            const store = transaction.objectStore("CAUHOI");
+            store.getAll().onsuccess = (e) => renderTable(e.target.result);
+        }
+
+        // Button 2: Truy vấn theo MaTemplate sử dụng Index [9, 10]
+        function handleQueryByTemplate() {
+            const val = document.getElementById('textbox2').value.trim();
+            if (!val) return alert("Vui lòng nhập mã Template!");
+            
+            const transaction = db.transaction(["CAUHOI"], "readonly");
+            const store = transaction.objectStore("CAUHOI");
+            const index = store.index("MaTemplate"); // Sử dụng Index MaTemplate đã tạo [9, 10]
+            
+            index.getAll(val).onsuccess = (e) => {
+                renderTable(e.target.result);
+            };
+        }
+
+        // Button 3: Tìm kiếm tương đối theo tên câu hỏi (includes)
+        function handleQueryByName() {
+            const val = document.getElementById('textbox3').value.trim().toLowerCase();
+            if (!val) return alert("Vui lòng nhập nội dung tìm kiếm!");
+            
+            const transaction = db.transaction(["CAUHOI"], "readonly");
+            const store = transaction.objectStore("CAUHOI");
+            
+            store.getAll().onsuccess = (e) => {
+                const filtered = e.target.result.filter(q => 
+                    q.TenCauHoi.toLowerCase().includes(val)
+                );
+                renderTable(filtered);
+            };
+        }
+    </script>
+</body>
+</html>

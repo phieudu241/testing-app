@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL GanTopic Query Tool</title>
+    <style>
+        /* CSS định dạng giao diện đồng nhất với các công cụ SQL [3, 4] */
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f4f7f6; }
+        
+        /* Label hiển thị tên màn hình màu đen */
+        .screen-title { color: black; font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+        
+        table { width: 100%; border-collapse: collapse; background-color: white; margin-bottom: 20px; }
+        table, th, td { border: 1px solid #dee2e6; }
+        th, td { padding: 12px; text-align: left; }
+        th { background-color: #e9ecef; }
+        
+        /* Style cho bảng truy vấn */
+        .query-table td:last-child { width: 100px; text-align: center; }
+        .input-sql { width: 200px; padding: 5px; border: 1px solid #ccc; border-radius: 4px; }
+        
+        button {
+            padding: 8px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        button:hover { background-color: #0056b3; }
+        
+        hr { border: 0; border-top: 2px solid #333; margin: 30px 0; }
+        .text-center { text-align: center; }
+    </style>
+</head>
+<body>
+
+    <!-- Tên màn hình (theo yêu cầu cụ thể của bạn) [5] -->
+    <div class="screen-title">Truy vấn SQL cho bảng GANTOPIC</div>
+
+    <!-- Table thứ nhất: Chứa các câu lệnh SQL truy vấn [5, 6] -->
+    <table class="query-table">
+        <tbody>
+            <!-- Hàng 1: Select toàn bộ, sắp xếp theo khóa chính -->
+            <tr>
+                <td>Select * from GANTOPIC order by MaGanTopic</td>
+                <td><button onclick="handleQueryAll()">RUN</button></td> <!-- Button số 1 -->
+            </tr>
+            <!-- Hàng 2: Select theo MaLop -->
+            <tr>
+                <td>
+                    Select * from GANTOPIC where MaLop = 
+                    <input type="text" id="textbox2" class="input-sql" placeholder="Nhập mã lớp...">
+                </td>
+                <td><button onclick="handleQueryByLop()">RUN</button></td> <!-- Button số 2 -->
+            </tr>
+            <!-- Hàng 3: Select theo MaTrainer -->
+            <tr>
+                <td>
+                    Select * from GANTOPIC where MaTrainer = 
+                    <input type="text" id="textbox3" class="input-sql" placeholder="Nhập mã trainer...">
+                </td>
+                <td><button onclick="handleQueryByTrainer()">RUN</button></td> <!-- Button số 3 -->
+            </tr>
+            <!-- Hàng 4: Select theo MaTopic -->
+            <tr>
+                <td>
+                    Select * from GANTOPIC where MaTopic = 
+                    <input type="text" id="textbox4" class="input-sql" placeholder="Nhập mã topic...">
+                </td>
+                <td><button onclick="handleQueryByTopic()">RUN</button></td> <!-- Button số 4 -->
+            </tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <!-- Table thứ hai: Hiển thị kết quả (5 cột) [6, 7] -->
+    <table id="resultTable">
+        <thead>
+            <tr>
+                <th style="width: 50px;">STT</th>
+                <th>Mã gán topic</th>
+                <th>Mã lớp</th>
+                <th>Mã Trainer</th>
+                <th>Mã Topic</th>
+            </tr>
+        </thead>
+        <tbody id="resultBody">
+            <!-- Dữ liệu sẽ hiển thị ở đây -->
+        </tbody>
+    </table>
+
+    <script>
+        const dbName = "FeedbackOnlineDB";
+        let db;
+
+        // Mở kết nối Database trực tiếp [7, 8]
+        const request = indexedDB.open(dbName, 1);
+        request.onsuccess = (event) => {
+            db = event.target.result;
+            console.log("Database opened for SQL_GanTopic");
+        };
+
+        // Hàm render bảng kết quả có STT tự tăng [9, 10]
+        function renderTable(data) {
+            const tbody = document.getElementById('resultBody');
+            tbody.innerHTML = ''; 
+            if (!data || (Array.isArray(data) && data.length === 0)) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center">Không có dữ liệu hiển thị</td></tr>';
+                return;
+            }
+
+            const list = Array.isArray(data) ? data : [data];
+            list.forEach((item, index) => {
+                const row = `<tr>
+                    <td class="text-center">${index + 1}</td>
+                    <td>${item.MaGanTopic}</td>
+                    <td>${item.MaLop}</td>
+                    <td>${item.MaTrainer}</td>
+                    <td>${item.MaTopic}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // Button 1: Lấy toàn bộ, tự động sắp xếp theo MaGanTopic (keyPath) [11, 12]
+        function handleQueryAll() {
+            const store = db.transaction(["GANTOPIC"], "readonly").objectStore("GANTOPIC");
+            store.getAll().onsuccess = (e) => renderTable(e.target.result);
+        }
+
+        // Button 2: Truy vấn theo MaLop sử dụng Index [13, 14]
+        function handleQueryByLop() {
+            const val = document.getElementById('textbox2').value.trim();
+            if (!val) return alert("Vui lòng nhập mã lớp!");
+            const store = db.transaction(["GANTOPIC"], "readonly").objectStore("GANTOPIC");
+            const index = store.index("MaLop");
+            index.getAll(val).onsuccess = (e) => renderTable(e.target.result);
+        }
+
+        // Button 3: Truy vấn theo MaTrainer sử dụng Index [13, 14]
+        function handleQueryByTrainer() {
+            const val = document.getElementById('textbox3').value.trim();
+            if (!val) return alert("Vui lòng nhập mã trainer!");
+            const store = db.transaction(["GANTOPIC"], "readonly").objectStore("GANTOPIC");
+            const index = store.index("MaTrainer");
+            index.getAll(val).onsuccess = (e) => renderTable(e.target.result);
+        }
+
+        // Button 4: Truy vấn theo MaTopic sử dụng Index [13, 14]
+        function handleQueryByTopic() {
+            const val = document.getElementById('textbox4').value.trim();
+            if (!val) return alert("Vui lòng nhập mã topic!");
+            const store = db.transaction(["GANTOPIC"], "readonly").objectStore("GANTOPIC");
+            const index = store.index("MaTopic");
+            index.getAll(val).onsuccess = (e) => renderTable(e.target.result);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Homepage - Feedback Online</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* CSS đồng nhất với hệ thống */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; display: flex; flex-direction: column; min-height: 100vh; background-color: #f4f7f6; }
+
+        /* Header tương tự Admin nhưng không có sidebar toggle */
+        header { background-color: #007bff; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .logo { font-size: 24px; font-weight: bold; cursor: default; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .btn-logout { background: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-logout:hover { background: #c82333; }
+
+        /* Main content: Không có menu bar nên chiếm toàn màn hình */
+        main { flex: 1; padding: 40px; max-width: 800px; margin: 0 auto; width: 100%; text-align: center; }
+        .screen-title { color: black; font-size: 24px; margin-bottom: 40px; font-weight: bold; }
+
+        /* Container cho danh sách topic */
+        .topic-list { display: flex; flex-direction: column; gap: 15px; }
+        .btn-topic {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            background-color: white;
+            color: #333;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn-topic:hover { background-color: #e9ecef; border-color: #007bff; color: #007bff; }
+        .btn-topic.completed { border-left: 8px solid #28a745; color: #6c757d; }
+
+        /* Màn hình thông báo (Overlay) khi topic đã hoàn thành */
+        #notificationOverlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center; align-items: center;
+            z-index: 2000;
+        }
+        .notification-box {
+            background: white; padding: 30px; border-radius: 8px;
+            text-align: center; max-width: 400px; width: 90%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .btn-back { margin-top: 20px; padding: 10px 25px; background: #6c757d; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+
+        /* Footer */
+        footer { background-color: #e9ecef; color: #6c757d; text-align: center; padding: 15px; font-size: 14px; border-top: 1px solid #dee2e6; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo"><i class="fas fa-comments"></i> FB Online</div>
+    <div class="header-right">
+        <span>Chào, <strong id="userNameDisplay">Học viên</strong></span>
+        <button class="btn-logout" onclick="handleLogout()">Đăng xuất</button>
+    </div>
+</header>
+
+<main>
+    <div class="screen-title">Chọn topic cần feedback</div>
+    <div id="topicContainer" class="topic-list">
+        <!-- Các button Topic sẽ được render tại đây -->
+    </div>
+</main>
+
+<!-- Màn hình thông báo khi đã hoàn thành -->
+<div id="notificationOverlay">
+    <div class="notification-box">
+        <h3 id="notificationMsg" style="margin-bottom: 15px; line-height: 1.5;"></h3>
+        <button class="btn-back" onclick="closeNotification()">Back</button>
+    </div>
+</div>
+
+<footer>
+    © 2024 Hệ thống Feedback Online - Phiên bản 1.0.0
+</footer>
+
+<script>
+    const dbName = "FeedbackOnlineDB";
+    let db;
+
+    // Lấy thông tin session
+    const maHocVien = sessionStorage.getItem("userLoggedIn");
+    const tenHocVien = sessionStorage.getItem("userFullName");
+    const maLop = sessionStorage.getItem("userMaLop");
+
+    window.onload = function() {
+        // 1. Kiểm tra đăng nhập
+        if (!maHocVien) {
+            alert("Vui lòng đăng nhập!");
+            window.location.href = "User_Login.html";
+            return;
+        }
+        document.getElementById("userNameDisplay").innerText = tenHocVien;
+
+        // 2. Mở Database và tải dữ liệu
+        const request = indexedDB.open(dbName, 1);
+        request.onsuccess = (event) => {
+            db = event.target.result;
+            loadUserTopics();
+        };
+    };
+
+    async function loadUserTopics() {
+        const container = document.getElementById('topicContainer');
+        container.innerHTML = '';
+
+        const transaction = db.transaction(["GANTOPIC", "TOPIC", "FEEDBACK", "TRAINER"], "readonly");
+        const ganTopicStore = transaction.objectStore("GANTOPIC");
+        const topicStore = transaction.objectStore("TOPIC");
+        const feedbackStore = transaction.objectStore("FEEDBACK");
+        const trainerStore = transaction.objectStore("TRAINER");
+
+        // Lấy tất cả topic được gán cho lớp của học viên
+        ganTopicStore.getAll().onsuccess = async (e) => {
+            const allAssignments = e.target.result.filter(a => a.MaLop === maLop);
+
+            for (const item of allAssignments) {
+                // Lấy tên Topic
+                const topicData = await new Promise(res => {
+                    topicStore.get(item.MaTopic).onsuccess = ev => res(ev.target.result);
+                });
+
+                if (!topicData) continue;
+
+                // Kiểm tra xem đã hoàn thành feedback chưa
+                const feedbacks = await new Promise(res => {
+                    feedbackStore.getAll().onsuccess = ev => res(ev.target.result);
+                });
+                const isCompleted = feedbacks.some(fb => fb.MaHocVien === maHocVien && fb.MaTopic === item.MaTopic);
+
+                // Lấy thông tin Trainer để hiển thị thông báo nếu cần
+                const trainerData = await new Promise(res => {
+                    trainerStore.get(item.MaTrainer).onsuccess = ev => res(ev.target.result);
+                });
+
+                // Tạo button [Mô tả query]
+                const btn = document.createElement('button');
+                btn.className = `btn-topic ${isCompleted ? 'completed' : ''}`;
+                let label = topicData.TenTopic;
+                if (isCompleted) label += " (Đã hoàn thành)";
+                btn.innerText = label;
+
+                // Logic click [Mô tả query]
+                btn.onclick = () => {
+                    if (isCompleted) {
+                        showCompletedMsg(topicData.TenTopic, trainerData ? trainerData.TenTrainer : item.MaTrainer);
+                    } else {
+                        // Lưu thông tin topic đang chọn vào session và chuyển trang
+                        sessionStorage.setItem("CurrentMaTopic", item.MaTopic);
+                        sessionStorage.setItem("CurrentMaTrainer", item.MaTrainer);
+                        window.location.href = "User_DanhFeedback.html";
+                    }
+                };
+
+                container.appendChild(btn);
+            }
+        };
+    }
+
+    function showCompletedMsg(topicName, trainerName) {
+        const overlay = document.getElementById('notificationOverlay');
+        const msg = document.getElementById('notificationMsg');
+        msg.innerText = `Topic "${topicName}" và Trainer "${trainerName}" này đã được đánh feedback.`;
+        overlay.style.display = 'flex';
+    }
+
+    function closeNotification() {
+        document.getElementById('notificationOverlay').style.display = 'none';
+    }
+
+    function handleLogout() {
+        if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            sessionStorage.removeItem("userLoggedIn");
+            sessionStorage.removeItem("userFullName");
+            sessionStorage.removeItem("userMaLop");
+            window.location.href = "User_Login.html";
+        }
+    }
+</script>
+
+</body>
+</html>

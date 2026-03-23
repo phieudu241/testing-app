@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Feedback Query Tool</title>
+    <style>
+        /* CSS định dạng giao diện đồng nhất với các công cụ SQL trong hệ thống [1, 2] */
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f4f7f6; }
+        
+        /* Label hiển thị tên màn hình màu đen [1] */
+        .screen-title { color: black; font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+        
+        table { width: 100%; border-collapse: collapse; background-color: white; margin-bottom: 20px; }
+        table, th, td { border: 1px solid #dee2e6; }
+        th, td { padding: 12px; text-align: left; }
+        th { background-color: #e9ecef; color: #333; }
+        
+        /* Định dạng bảng truy vấn */
+        .query-table td:last-child { width: 100px; text-align: center; }
+        .input-sql { width: 220px; padding: 6px; border: 1px solid #ccc; border-radius: 4px; }
+        
+        button {
+            padding: 8px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            transition: 0.3s;
+        }
+        button:hover { background-color: #0056b3; }
+        
+        /* Đường kẻ ngang phân cách [2] */
+        hr { border: 0; border-top: 2px solid #333; margin: 30px 0; }
+        
+        .text-center { text-align: center; }
+    </style>
+</head>
+<body>
+
+    <!-- Tên màn hình màu đen -->
+    <div class="screen-title">Truy vấn SQL cho bảng FEEDBACK</div>
+
+    <!-- Table thứ nhất: Các câu lệnh SQL truy vấn -->
+    <table class="query-table">
+        <tbody>
+            <!-- Hàng 1: Truy vấn toàn bộ (Sắp xếp theo khóa chính MaFeedback) [3, 4] -->
+            <tr>
+                <td>Select * from FEEDBACK order by MaFeedback</td>
+                <td><button onclick="handleQueryAll()">RUN</button></td> <!-- Button số 1 -->
+            </tr>
+            <!-- Hàng 2: Truy vấn theo MaLop -->
+            <tr>
+                <td>
+                    Select * from FEEDBACK where MaLop = 
+                    <input type="text" id="textbox2" class="input-sql" placeholder="Nhập mã lớp...">
+                </td>
+                <td><button onclick="handleQueryByLop()">RUN</button></td> <!-- Button số 2 -->
+            </tr>
+            <!-- Hàng 3: Truy vấn theo MaTrainer -->
+            <tr>
+                <td>
+                    Select * from FEEDBACK where MaTrainer = 
+                    <input type="text" id="textbox3" class="input-sql" placeholder="Nhập mã trainer...">
+                </td>
+                <td><button onclick="handleQueryByTrainer()">RUN</button></td> <!-- Button số 3 -->
+            </tr>
+            <!-- Hàng 4: Truy vấn theo MaTopic -->
+            <tr>
+                <td>
+                    Select * from FEEDBACK where MaTopic = 
+                    <input type="text" id="textbox4" class="input-sql" placeholder="Nhập mã topic...">
+                </td>
+                <td><button onclick="handleQueryByTopic()">RUN</button></td> <!-- Button số 4 -->
+            </tr>
+            <!-- Hàng 5: Truy vấn theo MaTemplate -->
+            <tr>
+                <td>
+                    Select * from FEEDBACK where MaTemplate = 
+                    <input type="text" id="textbox5" class="input-sql" placeholder="Nhập mã template...">
+                </td>
+                <td><button onclick="handleQueryByTemplate()">RUN</button></td> <!-- Button số 5 -->
+            </tr>
+            <!-- Hàng 6: Truy vấn theo MaHocVien -->
+            <tr>
+                <td>
+                    Select * from FEEDBACK where MaHocVien = 
+                    <input type="text" id="textbox6" class="input-sql" placeholder="Nhập mã học viên...">
+                </td>
+                <td><button onclick="handleQueryByHocVien()">RUN</button></td> <!-- Button số 6 -->
+            </tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <!-- Table thứ hai: Hiển thị kết quả (7 cột) [3, 5, 6] -->
+    <table id="resultTable">
+        <thead>
+            <tr>
+                <th style="width: 50px;">STT</th>
+                <th>Mã Feedback</th>
+                <th>Mã lớp</th>
+                <th>Mã Template</th>
+                <th>Mã học viên</th>
+                <th>Mã topic</th>
+                <th>Mã trainer</th>
+            </tr>
+        </thead>
+        <tbody id="resultBody">
+            <!-- Dữ liệu render từ Javascript -->
+        </tbody>
+    </table>
+
+    <script>
+        const dbName = "FeedbackOnlineDB"; // [7-9]
+        let db;
+
+        // Mở kết nối Database trực tiếp không cần đăng nhập [9, 10]
+        const request = indexedDB.open(dbName, 1);
+        request.onsuccess = (event) => {
+            db = event.target.result;
+            console.log("Database opened for SQL_Feedback");
+        };
+
+        // Hàm render dữ liệu vào bảng kết quả với STT tự tăng [6, 11]
+        function renderTable(data) {
+            const tbody = document.getElementById('resultBody');
+            tbody.innerHTML = ''; 
+            if (!data || (Array.isArray(data) && data.length === 0)) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center">Không có dữ liệu hiển thị</td></tr>';
+                return;
+            }
+
+            const list = Array.isArray(data) ? data : [data];
+            list.forEach((item, index) => {
+                const row = `<tr>
+                    <td class="text-center">${index + 1}</td>
+                    <td>${item.MaFeedback}</td>
+                    <td>${item.MaLop}</td>
+                    <td>${item.MaTemplate}</td>
+                    <td>${item.MaHocVien}</td>
+                    <td>${item.MaTopic}</td>
+                    <td>${item.MaTrainer}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // Button 1: Lấy toàn bộ, sắp xếp tăng dần theo MaFeedback (keyPath) [3, 4, 12, 13]
+        function handleQueryAll() {
+            const transaction = db.transaction(["FEEDBACK"], "readonly");
+            const store = transaction.objectStore("FEEDBACK");
+            store.getAll().onsuccess = (e) => renderTable(e.target.result);
+        }
+
+        // Button 2-6: Sử dụng các Index tương ứng đã được khởi tạo trong DB [14, 15]
+        function executeQueryByIndex(indexName, elementId) {
+            const val = document.getElementById(elementId).value.trim();
+            if (!val) return alert("Vui lòng nhập giá trị truy vấn!");
+            
+            const transaction = db.transaction(["FEEDBACK"], "readonly");
+            const store = transaction.objectStore("FEEDBACK");
+            const index = store.index(indexName);
+            
+            index.getAll(val).onsuccess = (e) => renderTable(e.target.result);
+        }
+
+        function handleQueryByLop() { executeQueryByIndex("MaLop", "textbox2"); }
+        function handleQueryByTrainer() { executeQueryByIndex("MaTrainer", "textbox3"); }
+        function handleQueryByTopic() { executeQueryByIndex("MaTopic", "textbox4"); }
+        function handleQueryByTemplate() { executeQueryByIndex("MaTemplate", "textbox5"); }
+        function handleQueryByHocVien() { executeQueryByIndex("MaHocVien", "textbox6"); }
+    </script>
+</body>
+</html>

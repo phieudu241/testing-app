@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chỉnh sửa template - Feedback Online</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* CSS đồng nhất hệ thống [7], [10] */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; display: flex; flex-direction: column; min-height: 100vh; background-color: #f4f7f6; }
+        header { background-color: #007bff; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .logo { cursor: pointer; font-size: 24px; font-weight: bold; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .btn-header { background: #ffffff; color: #007bff; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-logout { background: #dc3545; color: white; }
+        .container { display: flex; flex: 1; }
+        nav { width: 250px; background-color: #343a40; color: white; min-height: calc(100vh - 110px); padding-top: 20px; }
+        nav a { display: flex; align-items: center; padding: 12px 20px; color: #adb5bd; text-decoration: none; transition: 0.3s; }
+        nav a:hover, nav a.active { background-color: #495057; color: white; }
+        nav i { margin-right: 15px; width: 20px; text-align: center; }
+        main { flex: 1; padding: 30px; background-color: white; margin: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .screen-title { color: black; font-size: 24px; margin-bottom: 20px; font-weight: bold; }
+        
+        .question-block { border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 8px; position: relative; background-color: #fafafa; }
+        .row { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
+        .row label { font-weight: bold; font-size: 14px; white-space: nowrap; }
+        .row input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        .row input:disabled { background-color: #e9ecef; cursor: not-allowed; }
+        .input-stt { width: 50px; text-align: center; }
+        .input-score { width: 100px; }
+        .input-question { flex: 1; }
+        
+        .btn-item-edit { background-color: #ffc107; color: black; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .action-group { display: flex; gap: 10px; border-top: 2px solid #eee; margin-top: 20px; padding-top: 20px; }
+        .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-complete { background-color: #28a745; color: white; }
+        .btn-back { background-color: #6c757d; color: white; }
+        footer { background-color: #e9ecef; color: #6c757d; text-align: center; padding: 15px; font-size: 14px; border-top: 1px solid #dee2e6; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo" onclick="location.href='Admin_Homepage.html'"><i class="fas fa-comments"></i> FB Online</div>
+        <div class="header-right">
+            <span>Chào, <strong id="adminNameDisplay">Admin</strong></span>
+            <button class="btn-header btn-logout" onclick="handleLogout()">Đăng xuất</button>
+        </div>
+    </header>
+    <div class="container">
+        <nav>
+            <a href="Admin_Homepage.html"><i class="fas fa-home"></i> Trang chủ</a>
+            <a href="Admin_QuanLy_Lop.html"><i class="fas fa-chalkboard"></i> Lớp</a>
+            <a href="Admin_QuanLy_HocVien.html"><i class="fas fa-user-graduate"></i> Học viên</a>
+            <a href="Admin_QuanLy_Trainer.html"><i class="fas fa-user-tie"></i> Trainer</a>
+            <a href="Admin_QuanLy_Topic.html"><i class="fas fa-book"></i> Topic</a>
+            <a href="Admin_QuanLy_Template.html" class="active"><i class="fas fa-file-alt"></i> Template</a>
+            <a href="Admin_QuanLy_GanTopic.html"><i class="fas fa-link"></i> Gán topic</a>
+            <a href="Admin_QuanLy_HocVienChuaFB.html"><i class="fas fa-user-clock"></i> Học viên chưa FB</a>
+            <a href="Admin_XuatKetQua.html"><i class="fas fa-file-export"></i> Xuất kết quả</a>
+            <a href="Admin_XoaToanBo.html"><i class="fas fa-trash-alt"></i> Xóa toàn bộ</a>
+        </nav>
+        <main>
+            <div class="screen-title">Chỉnh sửa template</div>
+            <div id="questionsContainer"></div>
+            <div class="action-group">
+                <button class="btn btn-complete" onclick="handleHoanTat()">Hoàn tất</button>
+                <button class="btn btn-back" onclick="location.href='Admin_QuanLy_Template.html'">Back</button>
+            </div>
+        </main>
+    </div>
+    <footer>© 2024 Hệ thống Feedback Online - Phiên bản 1.0.0 [5]</footer>
+
+    <script>
+        const dbName = "FeedbackOnlineDB";
+        let db;
+        const currentMaTemplate = sessionStorage.getItem("EditMaTemplate");
+
+        window.onload = function() {
+            const loggedInUser = sessionStorage.getItem("adminLoggedIn");
+            if (!loggedInUser) {
+                window.location.href = "Admin_Login.html";
+                return;
+            }
+            document.getElementById("adminNameDisplay").innerText = loggedInUser;
+
+            if (!currentMaTemplate) {
+                window.location.href = "Admin_QuanLy_Template.html";
+                return;
+            }
+
+            const request = indexedDB.open(dbName, 1);
+            request.onsuccess = (event) => {
+                db = event.target.result;
+                loadQuestions();
+            };
+        };
+
+        function loadQuestions() {
+            const transaction = db.transaction(["CAUHOI"], "readonly");
+            const store = transaction.objectStore("CAUHOI");
+            const index = store.index("MaTemplate");
+            const request = index.getAll(IDBKeyRange.only(currentMaTemplate));
+
+            request.onsuccess = () => {
+                const questions = request.result;
+                const container = document.getElementById('questionsContainer');
+                container.innerHTML = '';
+                questions.forEach((q, idx) => {
+                    const block = document.createElement('div');
+                    block.className = 'question-block';
+                    block.dataset.id = q.MaCauHoi;
+                    block.innerHTML = `
+                        <div class="row">
+                            <label>STT</label>
+                            <input type="text" class="input-stt" value="${idx + 1}" disabled>
+                            <label>Điểm tối thiểu</label>
+                            <input type="number" class="input-score min-score" value="${q.DiemToiThieu}" disabled>
+                            <label>Điểm tối đa</label>
+                            <input type="number" class="input-score max-score" value="${q.DiemToiDa}" disabled>
+                            <button class="btn-item-edit" onclick="enableRowEdit(this)">Sửa</button>
+                        </div>
+                        <div class="row">
+                            <label>Câu hỏi</label>
+                            <input type="text" class="input-question" value="${q.TenCauHoi}" disabled>
+                        </div>`;
+                    container.appendChild(block);
+                });
+            };
+        }
+
+        function enableRowEdit(btn) {
+            const block = btn.closest('.question-block');
+            const inputs = block.querySelectorAll('input:not(.input-stt)');
+            inputs.forEach(input => input.disabled = false);
+            btn.style.visibility = 'hidden';
+        }
+
+        function handleHoanTat() {
+            const blocks = document.querySelectorAll('.question-block');
+            const transaction = db.transaction(["CAUHOI"], "readwrite");
+            const store = transaction.objectStore("CAUHOI");
+            let isValid = true;
+
+            blocks.forEach(block => {
+                const tenCauHoi = block.querySelector('.input-question').value.trim();
+                const minScore = parseFloat(block.querySelector('.min-score').value);
+                const maxScore = parseFloat(block.querySelector('.max-score').value);
+
+                if (!tenCauHoi || isNaN(minScore) || isNaN(maxScore)) {
+                    alert("Vui lòng nhập đầy đủ thông tin!");
+                    isValid = false;
+                    return;
+                }
+
+                store.put({
+                    MaCauHoi: block.dataset.id,
+                    MaTemplate: currentMaTemplate,
+                    TenCauHoi: tenCauHoi,
+                    DiemToiThieu: minScore,
+                    DiemToiDa: maxScore,
+                    Status: 1
+                });
+            });
+
+            if (isValid) {
+                transaction.oncomplete = () => {
+                    alert("Cập nhật thành công!");
+                    window.location.href = "Admin_QuanLy_Template.html";
+                };
+            }
+        }
+
+        function handleLogout() {
+            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+                sessionStorage.removeItem("adminLoggedIn");
+                window.location.href = "Admin_Login.html";
+            }
+        }
+    </script>
+</body>
+</html>

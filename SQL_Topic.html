@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Topic Query Tool</title>
+    <style>
+        /* Định dạng giao diện dựa trên tiêu chuẩn màn hình SQL [2, 3] */
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f4f7f6; }
+        
+        /* Label hiển thị tên màn hình màu đen [4] */
+        .screen-title { color: black; font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+        
+        table { width: 100%; border-collapse: collapse; background-color: white; margin-bottom: 20px; }
+        table, th, td { border: 1px solid #dee2e6; }
+        th, td { padding: 12px; text-align: left; }
+        th { background-color: #e9ecef; }
+        
+        /* Style cho bảng truy vấn [3, 4] */
+        .query-table td:last-child { width: 100px; text-align: center; }
+        .input-sql { width: 200px; padding: 5px; border: 1px solid #ccc; border-radius: 4px; }
+        
+        button {
+            padding: 8px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        button:hover { background-color: #0056b3; }
+        
+        /* Đường kẻ ngang phân cách [3] */
+        hr { border: 0; border-top: 2px solid #333; margin: 30px 0; }
+    </style>
+</head>
+<body>
+
+    <!-- Tên màn hình [User mô tả] -->
+    <div class="screen-title">Truy vấn SQL cho bảng TOPIC</div>
+
+    <!-- Table thứ nhất: Chứa các câu lệnh SQL [User mô tả] -->
+    <table class="query-table">
+        <tbody>
+            <!-- Hàng 1: Select toàn bộ -->
+            <tr>
+                <td>Select * from TOPIC order by MaTopic</td>
+                <td><button onclick="handleQueryAll()">RUN</button></td> <!-- Button số 1 -->
+            </tr>
+            <!-- Hàng 2: Select theo MaTopic -->
+            <tr>
+                <td>
+                    Select * from TOPIC where MaTopic = 
+                    <input type="text" id="textbox2" class="input-sql" placeholder="Nhập mã topic...">
+                </td>
+                <td><button onclick="handleQueryById()">RUN</button></td> <!-- Button số 2 -->
+            </tr>
+            <!-- Hàng 3: Select theo TenTopic (Tìm kiếm tương đối) -->
+            <tr>
+                <td>
+                    Select * from TOPIC where TenTopic = 
+                    <input type="text" id="textbox3" class="input-sql" placeholder="Nhập tên topic...">
+                </td>
+                <td><button onclick="handleQueryByName()">RUN</button></td> <!-- Button số 3 -->
+            </tr>
+            <!-- Hàng 4: Select theo Status -->
+            <tr>
+                <td>
+                    Select * from TOPIC where Status = 
+                    <input type="number" id="textbox4" class="input-sql" placeholder="0 hoặc 1">
+                </td>
+                <td><button onclick="handleQueryByStatus()">RUN</button></td> <!-- Button số 4 -->
+            </tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <!-- Table thứ hai: Hiển thị kết quả [User mô tả] -->
+    <table id="resultTable">
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Mã topic</th>
+                <th>Tên topic</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="resultBody">
+            <!-- Dữ liệu render từ JS -->
+        </tbody>
+    </table>
+
+    <script>
+        const dbName = "FeedbackOnlineDB"; [1]
+        let db;
+
+        // Mở kết nối Database trực tiếp không qua login [2, 5]
+        const request = indexedDB.open(dbName, 1);
+        request.onsuccess = (event) => {
+            db = event.target.result;
+            console.log("Database opened for SQL_Topic");
+        };
+
+        // Hàm render bảng kết quả có STT tự tăng [6, 7]
+        function renderTable(data) {
+            const tbody = document.getElementById('resultBody');
+            tbody.innerHTML = ''; 
+            if (!data) return;
+
+            const list = Array.isArray(data) ? data : [data];
+            list.forEach((item, index) => {
+                const row = `<tr>
+                    <td>${index + 1}</td>
+                    <td>${item.MaTopic}</td>
+                    <td>${item.TenTopic}</td>
+                    <td>${item.Status}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // Button 1: Lấy toàn bộ, tự động sắp xếp theo keyPath MaTopic [7-9]
+        function handleQueryAll() {
+            const store = db.transaction(["TOPIC"], "readonly").objectStore("TOPIC");
+            store.getAll().onsuccess = (e) => renderTable(e.target.result);
+        }
+
+        // Button 2: Tìm theo mã topic (Khóa chính) [10, 11]
+        function handleQueryById() {
+            const val = document.getElementById('textbox2').value.trim();
+            if (!val) return alert("Vui lòng nhập mã!");
+            const store = db.transaction(["TOPIC"], "readonly").objectStore("TOPIC");
+            store.get(val).onsuccess = (e) => {
+                if (e.target.result) renderTable(e.target.result);
+                else alert("Không tìm thấy!");
+            };
+        }
+
+        // Button 3: Tìm kiếm tương đối theo tên topic [User mô tả]
+        function handleQueryByName() {
+            const val = document.getElementById('textbox3').value.trim().toLowerCase();
+            if (!val) return alert("Vui lòng nhập tên!");
+            const store = db.transaction(["TOPIC"], "readonly").objectStore("TOPIC");
+            store.getAll().onsuccess = (e) => {
+                // Lọc tương đối bằng Javascript vì bảng TOPIC không có Index cho tên [8]
+                const filtered = e.target.result.filter(t => t.TenTopic.toLowerCase().includes(val));
+                renderTable(filtered);
+            };
+        }
+
+        // Button 4: Tìm theo trạng thái (0 hoặc 1) [12]
+        function handleQueryByStatus() {
+            const val = parseInt(document.getElementById('textbox4').value);
+            if (isNaN(val)) return alert("Vui lòng nhập trạng thái (0 hoặc 1)!");
+            const store = db.transaction(["TOPIC"], "readonly").objectStore("TOPIC");
+            store.getAll().onsuccess = (e) => {
+                const filtered = e.target.result.filter(t => t.Status === val);
+                renderTable(filtered);
+            };
+        }
+    </script>
+</body>
+</html>

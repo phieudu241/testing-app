@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL ChiTietFeedback Query Tool</title>
+    <style>
+        /* CSS định dạng giao diện đồng nhất với các công cụ SQL trong hệ thống */
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f4f7f6; }
+        
+        /* Label hiển thị tên màn hình màu đen */
+        .screen-title { color: black; font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+        
+        table { width: 100%; border-collapse: collapse; background-color: white; margin-bottom: 20px; }
+        table, th, td { border: 1px solid #dee2e6; }
+        th, td { padding: 12px; text-align: left; }
+        th { background-color: #e9ecef; color: #333; }
+        
+        /* Định dạng bảng truy vấn */
+        .query-table td:last-child { width: 100px; text-align: center; }
+        .input-sql { width: 220px; padding: 6px; border: 1px solid #ccc; border-radius: 4px; }
+        
+        button {
+            padding: 8px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            transition: 0.3s;
+        }
+        button:hover { background-color: #0056b3; }
+        
+        /* Đường kẻ ngang phân cách */
+        hr { border: 0; border-top: 2px solid #333; margin: 30px 0; }
+        
+        .text-center { text-align: center; }
+    </style>
+</head>
+<body>
+
+    <!-- Tên màn hình (Label màu đen trên cùng) -->
+    <div class="screen-title">Truy vấn SQL cho bảng CHITIETFEEDBACK</div>
+
+    <!-- Table thứ nhất: Các câu lệnh SQL truy vấn (2 cột, 4 hàng) -->
+    <table class="query-table">
+        <tbody>
+            <!-- Hàng 1: Truy vấn toàn bộ, sắp xếp theo MaFeedback và MaCauHoi -->
+            <tr>
+                <td>Select * from CHITIETFEEDBACK order by MaFeedback, MaCauHoi</td>
+                <td><button onclick="handleQueryAll()">RUN</button></td> <!-- Button số 1 -->
+            </tr>
+            <!-- Hàng 2: Truy vấn theo MaFeedback -->
+            <tr>
+                <td>
+                    Select * from CHITIETFEEDBACK where MaFeedback = 
+                    <input type="text" id="textbox2" class="input-sql" placeholder="Nhập mã feedback...">
+                </td>
+                <td><button onclick="handleQueryByFeedback()">RUN</button></td> <!-- Button số 2 -->
+            </tr>
+            <!-- Hàng 3: Truy vấn theo MaCauHoi -->
+            <tr>
+                <td>
+                    Select * from CHITIETFEEDBACK where MaCauHoi = 
+                    <input type="text" id="textbox3" class="input-sql" placeholder="Nhập mã câu hỏi...">
+                </td>
+                <td><button onclick="handleQueryByCauHoi()">RUN</button></td> <!-- Button số 3 -->
+            </tr>
+            <!-- Hàng 4: Tìm kiếm tương đối theo Ghi chú -->
+            <tr>
+                <td>
+                    Select * from CHITIETFEEDBACK where GhiChu = 
+                    <input type="text" id="textbox4" class="input-sql" placeholder="Nhập nội dung ghi chú...">
+                </td>
+                <td><button onclick="handleQueryByGhiChu()">RUN</button></td> <!-- Button số 4 -->
+            </tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <!-- Table thứ hai: Hiển thị kết quả (5 cột) -->
+    <table id="resultTable">
+        <thead>
+            <tr>
+                <th style="width: 50px;">STT</th>
+                <th>Mã Feedback</th>
+                <th>Mã câu hỏi</th>
+                <th>Điểm</th>
+                <th>Ghi chú</th>
+            </tr>
+        </thead>
+        <tbody id="resultBody">
+            <!-- Kết quả truy vấn sẽ hiển thị ở đây -->
+        </tbody>
+    </table>
+
+    <script>
+        const dbName = "FeedbackOnlineDB";
+        let db;
+
+        // Mở kết nối Database trực tiếp
+        const request = indexedDB.open(dbName, 1);
+        request.onsuccess = (event) => {
+            db = event.target.result;
+            console.log("Database opened for SQL_ChiTietFeedback");
+        };
+
+        // Hàm hiển thị dữ liệu vào bảng kết quả với STT tự tăng
+        function renderTable(data) {
+            const tbody = document.getElementById('resultBody');
+            tbody.innerHTML = ''; 
+            if (!data || (Array.isArray(data) && data.length === 0)) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center">Không có dữ liệu hiển thị</td></tr>';
+                return;
+            }
+
+            const list = Array.isArray(data) ? data : [data];
+            list.forEach((item, index) => {
+                const row = `<tr>
+                    <td class="text-center">${index + 1}</td>
+                    <td>${item.MaFeedback}</td>
+                    <td>${item.MaCauHoi}</td>
+                    <td>${item.Diem}</td>
+                    <td>${item.GhiChu || ''}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // Button 1: Lấy toàn bộ dữ liệu.
+        // Tự động sắp xếp theo MaFeedback rồi đến MaCauHoi vì là Khóa chính hỗn hợp [2], [4].
+        function handleQueryAll() {
+            const store = db.transaction(["CHITIETFEEDBACK"], "readonly").objectStore("CHITIETFEEDBACK");
+            store.getAll().onsuccess = (e) => renderTable(e.target.result);
+        }
+
+        // Button 2: Truy vấn theo MaFeedback sử dụng Index [5]
+        function handleQueryByFeedback() {
+            const val = document.getElementById('textbox2').value.trim();
+            if (!val) return alert("Vui lòng nhập mã feedback!");
+            const store = db.transaction(["CHITIETFEEDBACK"], "readonly").objectStore("CHITIETFEEDBACK");
+            const index = store.index("MaFeedback");
+            index.getAll(val).onsuccess = (e) => renderTable(e.target.result);
+        }
+
+        // Button 3: Truy vấn theo MaCauHoi (Lọc từ danh sách tổng)
+        function handleQueryByCauHoi() {
+            const val = document.getElementById('textbox3').value.trim();
+            if (!val) return alert("Vui lòng nhập mã câu hỏi!");
+            const store = db.transaction(["CHITIETFEEDBACK"], "readonly").objectStore("CHITIETFEEDBACK");
+            store.getAll().onsuccess = (e) => {
+                const filtered = e.target.result.filter(item => item.MaCauHoi === val);
+                renderTable(filtered);
+            };
+        }
+
+        // Button 4: Tìm kiếm chuỗi tương đối cho Ghi chú (Partial Search)
+        function handleQueryByGhiChu() {
+            const val = document.getElementById('textbox4').value.toLowerCase().trim();
+            if (!val) return alert("Vui lòng nhập nội dung tìm kiếm!");
+            const store = db.transaction(["CHITIETFEEDBACK"], "readonly").objectStore("CHITIETFEEDBACK");
+            store.getAll().onsuccess = (e) => {
+                const filtered = e.target.result.filter(item => 
+                    item.GhiChu && item.GhiChu.toLowerCase().includes(val)
+                );
+                renderTable(filtered);
+            };
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tạo mới Câu hỏi - Feedback Online</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Tận dụng CSS từ Admin_Homepage và Admin_TaoMoi_Template */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; display: flex; flex-direction: column; min-height: 100vh; background-color: #f4f7f6; }
+
+        header { background-color: #007bff; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .logo { cursor: pointer; font-size: 24px; font-weight: bold; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .btn-header { background: #ffffff; color: #007bff; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-logout { background: #dc3545; color: white; }
+
+        .container { display: flex; flex: 1; }
+        nav { width: 250px; background-color: #343a40; color: white; min-height: calc(100vh - 110px); padding-top: 20px; }
+        nav a { display: flex; align-items: center; padding: 12px 20px; color: #adb5bd; text-decoration: none; transition: 0.3s; }
+        nav a:hover { background-color: #495057; color: white; }
+        nav i { margin-right: 15px; width: 20px; text-align: center; }
+
+        main { flex: 1; padding: 30px; background-color: white; margin: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .screen-title { color: black; font-size: 24px; margin-bottom: 20px; font-weight: bold; }
+
+        /* Question Block Styling */
+        .question-block { border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 8px; position: relative; background-color: #fafafa; }
+        .row { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
+        .row label { font-weight: bold; font-size: 14px; white-space: nowrap; }
+        .row input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+
+        .input-stt { width: 50px; background-color: #e9ecef; text-align: center; }
+        .input-score { width: 100px; }
+        .input-question { flex: 1; }
+
+        .btn-delete { background-color: transparent; color: #dc3545; border: none; font-size: 20px; cursor: pointer; transition: 0.2s; }
+        .btn-delete:hover { color: #a71d2a; }
+
+        /* Action Buttons */
+        .action-group { display: flex; gap: 10px; border-top: 2px solid #eee; pt: 20px; margin-top: 20px; padding-top: 20px; }
+        .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-add { background-color: #17a2b8; color: white; }
+        .btn-complete { background-color: #28a745; color: white; }
+        .btn-back { background-color: #6c757d; color: white; }
+
+        footer { background-color: #e9ecef; color: #6c757d; text-align: center; padding: 15px; font-size: 14px; border-top: 1px solid #dee2e6; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="logo" onclick="location.href='Admin_Homepage.html'">
+        <i class="fas fa-comments"></i> FB Online
+    </div>
+    <div class="header-right">
+        <span>Chào, <strong id="adminNameDisplay">Admin</strong></span>
+        <button class="btn-header" onclick="alert('Tính năng đang phát triển')">Đổi mật khẩu</button>
+        <button class="btn-header btn-logout" onclick="handleLogout()">Đăng xuất</button>
+    </div>
+</header>
+
+<div class="container">
+    <nav>
+        <a href="Admin_Homepage.html"><i class="fas fa-home"></i> Trang chủ</a>
+        <a href="Admin_QuanLy_Lop.html"><i class="fas fa-chalkboard"></i> Lớp</a>
+        <a href="Admin_QuanLy_HocVien.html"><i class="fas fa-user-graduate"></i> Học viên</a>
+        <a href="Admin_QuanLy_Trainer.html"><i class="fas fa-user-tie"></i> Trainer</a>
+        <a href="Admin_QuanLy_Topic.html"><i class="fas fa-book"></i> Topic</a>
+        <a href="Admin_QuanLy_Template.html"><i class="fas fa-file-alt"></i> Template</a>
+        <a href="Admin_QuanLy_GanTopic.html"><i class="fas fa-link"></i> Gán topic</a>
+        <a href="Admin_QuanLy_HocVienChuaFB.html"><i class="fas fa-user-clock"></i> Học viên chưa FB</a>
+        <a href="Admin_XuatKetQua.html"><i class="fas fa-file-export"></i> Xuất kết quả</a>
+        <a href="Admin_XoaToanBo.html"><i class="fas fa-trash-alt"></i> Xóa toàn bộ</a>
+    </nav>
+
+    <main>
+        <div class="screen-title">Nhập câu hỏi cho Template</div>
+        <div id="questionsContainer">
+            <!-- Khối câu hỏi đầu tiên sẽ được sinh tự động bằng JS -->
+        </div>
+
+        <div class="action-group">
+            <button class="btn btn-add" onclick="addNewQuestionBlock()">Nhập tiếp</button>
+            <button class="btn btn-complete" onclick="handleHoanTat()">Hoàn tất</button>
+            <button class="btn btn-back" onclick="location.href='Admin_QuanLy_Template.html'">Back</button>
+        </div>
+    </main>
+</div>
+
+<footer>
+    © 2024 Hệ thống Feedback Online - Thiết kế cho Quản trị viên. Phiên bản 1.0.0.
+</footer>
+
+<script>
+    const dbName = "FeedbackOnlineDB";
+    let db;
+    let questionCounter = 0;
+
+    // 1. Kiểm tra đăng nhập và khởi tạo,
+    window.onload = function() {
+        const loggedInUser = sessionStorage.getItem("adminLoggedIn");
+        if (!loggedInUser) {
+            alert("Vui lòng đăng nhập để truy cập hệ thống!");
+            window.location.href = "Admin_Login.html";
+            return;
+        }
+        document.getElementById("adminNameDisplay").innerText = loggedInUser;
+
+        // Mở kết nối IndexedDB
+        const request = indexedDB.open(dbName, 1);
+        request.onsuccess = (event) => {
+            db = event.target.result;
+            // Tạo câu hỏi đầu tiên khi màn hình mở ra
+            addNewQuestionBlock();
+        };
+    };
+
+    // 2. Hàm thêm khối câu hỏi mới (2 hàng)
+    function addNewQuestionBlock() {
+        questionCounter++;
+        const container = document.getElementById('questionsContainer');
+
+        const block = document.createElement('div');
+        block.className = 'question-block';
+        block.id = `q-block-${questionCounter}`;
+
+        block.innerHTML = `
+            <div class="row">
+                <label>STT</label>
+                <input type="text" class="input-stt" value="${questionCounter}" disabled>
+
+                <label>Điểm tối thiểu để không cần ghi chú</label>
+                <input type="number" class="input-score min-score" placeholder="0">
+
+                <label>Điểm tối đa</label>
+                <input type="number" class="input-score max-score" placeholder="5">
+
+                <button class="btn-delete" onclick="deleteQuestionBlock('${block.id}')">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </div>
+            <div class="row">
+                <label>Câu hỏi</label>
+                <input type="text" class="input-question" placeholder="Nhập nội dung câu hỏi tại đây...">
+            </div>
+        `;
+        container.appendChild(block);
+        reIndexSTT(); // Cập nhật lại số thứ tự
+    }
+
+    // 3. Hàm xóa khối câu hỏi
+    function deleteQuestionBlock(id) {
+        const block = document.getElementById(id);
+        if (document.querySelectorAll('.question-block').length > 1) {
+            block.remove();
+            reIndexSTT();
+        } else {
+            alert("Phải có ít nhất một câu hỏi.");
+        }
+    }
+
+    // 4. Hàm đánh lại STT khi thêm/xóa
+    function reIndexSTT() {
+        const blocks = document.querySelectorAll('.question-block');
+        blocks.forEach((block, index) => {
+            block.querySelector('.input-stt').value = index + 1;
+        });
+    }
+
+    // 5. Hàm Hoàn tất: Validate và Lưu vào IndexedDB
+    function handleHoanTat() {
+        const maTemplate = sessionStorage.getItem("CurrentMaTemplate"); // Lấy mã từ màn hình trước
+        if (!maTemplate) {
+            alert("Lỗi: Không tìm thấy thông tin Template hiện tại.");
+            return;
+        }
+
+        const blocks = document.querySelectorAll('.question-block');
+        const listCauHoi = [];
+        let isValid = true;
+
+        blocks.forEach((block, index) => {
+            const tenCauHoi = block.querySelector('.input-question').value.trim();
+            const minScore = parseFloat(block.querySelector('.min-score').value);
+            const maxScore = parseFloat(block.querySelector('.max-score').value);
+            const stt = block.querySelector('.input-stt').value;
+
+            // Validate dữ liệu để trống
+            if (!tenCauHoi || isNaN(minScore) || isNaN(maxScore)) {
+                alert(`Vui lòng nhập đầy đủ thông tin cho câu hỏi số ${stt}`);
+                isValid = false;
+                return;
+            }
+
+            // Validate Điểm tối thiểu không lớn hơn Điểm tối đa
+            if (minScore > maxScore) {
+                alert(`Lỗi tại câu ${stt}: Điểm tối thiểu (${minScore}) không được lớn hơn Điểm tối đa (${maxScore})`);
+                isValid = false;
+                return;
+            }
+
+            listCauHoi.push({
+                MaCauHoi: maTemplate + "_Q" + Date.now() + "_" + index, // Tạo mã duy nhất
+                MaTemplate: maTemplate,
+                TenCauHoi: tenCauHoi,
+                DiemToiThieu: minScore,
+                DiemToiDa: maxScore,
+                Status: 1 // Trạng thái Enable mặc định
+            });
+        });
+
+        if (isValid) {
+            saveToDatabase(listCauHoi);
+        }
+    }
+
+    // 6. Lưu mảng câu hỏi vào Object Store CAUHOI,
+    function saveToDatabase(data) {
+        const transaction = db.transaction(["CAUHOI"], "readwrite");
+        const store = transaction.objectStore("CAUHOI");
+
+        data.forEach(cauHoi => {
+            store.add(cauHoi);
+        });
+
+        transaction.oncomplete = () => {
+            alert("Đã lưu danh sách câu hỏi thành công!");
+            sessionStorage.removeItem("CurrentMaTemplate"); // Dọn dẹp session sau khi xong
+            window.location.href = "Admin_QuanLy_Template.html";
+        };
+
+        transaction.onerror = (e) => {
+            console.error("Lỗi lưu câu hỏi:", e.target.error);
+            alert("Có lỗi xảy ra khi lưu dữ liệu.");
+        };
+    }
+
+    // 7. Hàm đăng xuất
+    function handleLogout() {
+        if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            sessionStorage.removeItem("adminLoggedIn");
+            window.location.href = "Admin_Login.html";
+        }
+    }
+</script>
+</body>
+</html>

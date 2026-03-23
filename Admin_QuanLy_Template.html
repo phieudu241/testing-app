@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Template - Feedback Online</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* CSS đồng nhất hệ thống [1], [2], [7] */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; display: flex; flex-direction: column; min-height: 100vh; background-color: #f4f7f6; }
+        header { background-color: #007bff; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .logo { cursor: pointer; font-size: 24px; font-weight: bold; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .btn-header { background: #ffffff; color: #007bff; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-logout { background: #dc3545; color: white; }
+        .container { display: flex; flex: 1; }
+        nav { width: 250px; background-color: #343a40; color: white; min-height: calc(100vh - 110px); padding-top: 20px; }
+        nav a { display: flex; align-items: center; padding: 12px 20px; color: #adb5bd; text-decoration: none; transition: 0.3s; }
+        nav a:hover, nav a.active { background-color: #495057; color: white; }
+        nav i { margin-right: 15px; width: 20px; text-align: center; }
+        main { flex: 1; padding: 40px; background-color: white; margin: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .screen-title { color: black; font-size: 24px; margin-bottom: 20px; font-weight: bold; }
+        .btn-create { background-color: #28a745; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-bottom: 30px; display: inline-block; text-decoration: none; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        table th, table td { border: 1px solid #dee2e6; padding: 12px; text-align: left; }
+        table th { background-color: #e9ecef; }
+        .btn-edit { background-color: #ffc107; color: black; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-right: 5px; }
+        .btn-delete { background-color: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        footer { background-color: #e9ecef; color: #6c757d; text-align: center; padding: 15px; font-size: 14px; border-top: 1px solid #dee2e6; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo" onclick="location.href='Admin_Homepage.html'"><i class="fas fa-comments"></i> FB Online</div>
+        <div class="header-right">
+            <span>Chào, <strong id="adminNameDisplay">Admin</strong></span>
+            <button class="btn-header btn-logout" onclick="handleLogout()">Đăng xuất</button>
+        </div>
+    </header>
+    <div class="container">
+        <nav>
+            <!-- Đầy đủ 10 mục menu như Homepage [4], [5] -->
+            <a href="Admin_Homepage.html"><i class="fas fa-home"></i> Trang chủ</a>
+            <a href="Admin_QuanLy_Lop.html"><i class="fas fa-chalkboard"></i> Lớp</a>
+            <a href="Admin_QuanLy_HocVien.html"><i class="fas fa-user-graduate"></i> Học viên</a>
+            <a href="Admin_QuanLy_Trainer.html"><i class="fas fa-user-tie"></i> Trainer</a>
+            <a href="Admin_QuanLy_Topic.html"><i class="fas fa-book"></i> Topic</a>
+            <a href="Admin_QuanLy_Template.html" class="active"><i class="fas fa-file-alt"></i> Template</a>
+            <a href="Admin_QuanLy_GanTopic.html"><i class="fas fa-link"></i> Gán topic</a>
+            <a href="Admin_QuanLy_HocVienChuaFB.html"><i class="fas fa-user-clock"></i> Học viên chưa FB</a>
+            <a href="Admin_XuatKetQua.html"><i class="fas fa-file-export"></i> Xuất kết quả</a>
+            <a href="Admin_XoaToanBo.html"><i class="fas fa-trash-alt"></i> Xóa toàn bộ</a>
+        </nav>
+        <main>
+            <div class="screen-title">Quản lý template</div>
+            <button class="btn-create" onclick="location.href='Admin_TaoMoi_Template.html'">Tạo mới template</button>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Mã template</th>
+                        <th>Tên template</th>
+                        <th>Số câu hỏi</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody id="templateTableBody"></tbody>
+            </table>
+        </main>
+    </div>
+    <footer>© 2024 Hệ thống Feedback Online - Phiên bản 1.0.0 [5]</footer>
+
+    <script>
+        const dbName = "FeedbackOnlineDB";
+        let db;
+
+        window.onload = function() {
+            const loggedInUser = sessionStorage.getItem("adminLoggedIn");
+            if (!loggedInUser) {
+                window.location.href = "Admin_Login.html";
+                return;
+            }
+            document.getElementById("adminNameDisplay").innerText = loggedInUser;
+
+            const request = indexedDB.open(dbName, 1);
+            request.onsuccess = (event) => {
+                db = event.target.result;
+                loadTemplates();
+            };
+        };
+
+        async function loadTemplates() {
+            const tableBody = document.getElementById('templateTableBody');
+            tableBody.innerHTML = '';
+            const transaction = db.transaction(["TEMPLATE", "CAUHOI"], "readonly");
+            const templateStore = transaction.objectStore("TEMPLATE");
+            const request = templateStore.getAll();
+
+            request.onsuccess = async () => {
+                const templates = request.result;
+                for (const template of templates) {
+                    if (template.Status === 1) { // Xử lý xóa ảo [8], [6]
+                        const count = await countQuestions(template.MaTemplate);
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${template.MaTemplate}</td>
+                            <td>${template.TenTemplate}</td>
+                            <td>${count}</td>
+                            <td>
+                                <button class="btn-edit" onclick="handleEdit('${template.MaTemplate}')">Sửa</button>
+                                <button class="btn-delete" onclick="handleDelete('${template.MaTemplate}')">Xóa</button>
+                            </td>
+                        `;
+                        tableBody.appendChild(row);
+                    }
+                }
+            };
+        }
+
+        function countQuestions(maTemplate) {
+            return new Promise((resolve) => {
+                const transaction = db.transaction(["CAUHOI"], "readonly");
+                const store = transaction.objectStore("CAUHOI");
+                const index = store.index("MaTemplate");
+                const countReq = index.count(IDBKeyRange.only(maTemplate));
+                countReq.onsuccess = () => resolve(countReq.result);
+                countReq.onerror = () => resolve(0);
+            });
+        }
+
+        function handleEdit(maTemplate) {
+            sessionStorage.setItem("EditMaTemplate", maTemplate);
+            window.location.href = "Admin_ChinhSua_Template.html";
+        }
+
+        function handleDelete(maTemplate) {
+            if (confirm("Bạn muốn vô hiệu hóa template này sao?")) {
+                const transaction = db.transaction(["TEMPLATE"], "readwrite");
+                const store = transaction.objectStore("TEMPLATE");
+                const getReq = store.get(maTemplate);
+                getReq.onsuccess = () => {
+                    const data = getReq.result;
+                    data.Status = 0; // Xóa ảo để bảo toàn dữ liệu [9]
+                    store.put(data).onsuccess = () => {
+                        alert("Đã vô hiệu hóa!");
+                        loadTemplates();
+                    };
+                };
+            }
+        }
+
+        function handleLogout() {
+            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+                sessionStorage.removeItem("adminLoggedIn");
+                window.location.href = "Admin_Login.html";
+            }
+        }
+    </script>
+</body>
+</html>

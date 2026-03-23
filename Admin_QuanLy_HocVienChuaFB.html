@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý học viên chưa feedback - Feedback Online</title>
+    <!-- Sử dụng Font Awesome cho các icon đồng bộ hệ thống -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* CSS đồng nhất với Admin_Homepage và hệ thống */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; display: flex; flex-direction: column; min-height: 100vh; background-color: #f4f7f6; }
+
+        /* Header */
+        header { background-color: #007bff; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .logo { cursor: pointer; font-size: 24px; font-weight: bold; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .btn-header { background: #ffffff; color: #007bff; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-logout { background: #dc3545; color: white; }
+
+        .container { display: flex; flex: 1; }
+
+        /* Sidebar Menu */
+        nav { width: 250px; background-color: #343a40; color: white; min-height: calc(100vh - 110px); padding-top: 20px; }
+        nav a { display: flex; align-items: center; padding: 12px 20px; color: #adb5bd; text-decoration: none; transition: 0.3s; }
+        nav a:hover, nav a.active { background-color: #495057; color: white; }
+        nav i { margin-right: 15px; width: 20px; text-align: center; }
+
+        /* Main Content */
+        main { flex: 1; padding: 40px; background-color: white; margin: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .screen-title { color: black; font-size: 24px; margin-bottom: 30px; font-weight: bold; text-align: left; }
+
+        /* Control Bar */
+        .control-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; }
+        .select-class { padding: 10px; border: 1px solid #ccc; border-radius: 4px; min-width: 200px; font-size: 16px; }
+        .btn-select { background-color: #007bff; color: white; padding: 10px 25px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-select:hover { background-color: #0056b3; }
+
+        /* Table */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        table th, table td { border: 1px solid #dee2e6; padding: 12px; text-align: left; }
+        table th { background-color: #e9ecef; color: #333; }
+
+        /* Footer */
+        footer { background-color: #e9ecef; color: #6c757d; text-align: center; padding: 15px; font-size: 14px; border-top: 1px solid #dee2e6; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo" onclick="location.href='Admin_Homepage.html'">
+            <i class="fas fa-comments"></i> FB Online
+        </div>
+        <div class="header-right">
+            <span>Chào, <strong id="adminNameDisplay">Admin</strong></span>
+            <button class="btn-header btn-logout" onclick="handleLogout()">Đăng xuất</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Sidebar Menu với 10 chức năng -->
+        <nav>
+            <a href="Admin_Homepage.html"><i class="fas fa-home"></i> Trang chủ</a>
+            <a href="Admin_QuanLy_Lop.html"><i class="fas fa-chalkboard"></i> Lớp</a>
+            <a href="Admin_QuanLy_HocVien.html"><i class="fas fa-user-graduate"></i> Học viên</a>
+            <a href="Admin_QuanLy_Trainer.html"><i class="fas fa-user-tie"></i> Trainer</a>
+            <a href="Admin_QuanLy_Topic.html"><i class="fas fa-book"></i> Topic</a>
+            <a href="Admin_QuanLy_Template.html"><i class="fas fa-file-alt"></i> Template</a>
+            <a href="Admin_QuanLy_GanTopic.html"><i class="fas fa-link"></i> Gán topic</a>
+            <a href="Admin_QuanLy_HocVienChuaFB.html" class="active"><i class="fas fa-user-clock"></i> Học viên chưa FB</a>
+            <a href="Admin_XuatKetQua.html"><i class="fas fa-file-export"></i> Xuất kết quả</a>
+            <a href="Admin_XoaToanBo.html"><i class="fas fa-trash-alt"></i> Xóa toàn bộ</a>
+        </nav>
+
+        <main>
+            <!-- Label hiển thị tên màn hình màu đen [Mô tả query] -->
+            <div class="screen-title">Quản lý học viên chưa feedback</div>
+
+            <!-- Thanh điều khiển: Combobox Lớp và Button Chọn [Mô tả query] -->
+            <div class="control-bar">
+                <select id="lopSelect" class="select-class">
+                    <option value="">Lớp</option>
+                </select>
+                <button class="btn-select" onclick="handleFilter()">Chọn</button>
+            </div>
+
+            <!-- Table hiển thị thông tin [Mô tả query] -->
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">STT</th>
+                        <th>Học viên</th>
+                        <th>Topic</th>
+                    </tr>
+                </thead>
+                <tbody id="resultTableBody">
+                    <!-- Dữ liệu sẽ được render từ Javascript -->
+                </tbody>
+            </table>
+        </main>
+    </div>
+
+    <footer>
+        © 2024 Hệ thống Feedback Online - Thiết kế cho Quản trị viên. Phiên bản 1.0.0
+    </footer>
+
+    <script>
+        const dbName = "FeedbackOnlineDB";
+        let db;
+
+        window.onload = function() {
+            // Kiểm tra quyền đăng nhập
+            const loggedInUser = sessionStorage.getItem("adminLoggedIn");
+            if (!loggedInUser) {
+                alert("Vui lòng đăng nhập để truy cập hệ thống!");
+                window.location.href = "Admin_Login.html";
+                return;
+            }
+            document.getElementById("adminNameDisplay").innerText = loggedInUser;
+
+            // Mở Database và tải dữ liệu
+            const request = indexedDB.open(dbName, 1);
+            request.onsuccess = (event) => {
+                db = event.target.result;
+                loadLopList(); // Tải danh sách lớp vào combobox
+                loadPendingFeedbackData(""); // Mặc định hiển thị tất cả [Mô tả query]
+            };
+        };
+
+        // 1. Tải danh sách Lớp (Status = 1) vào Combobox
+        function loadLopList() {
+            const select = document.getElementById('lopSelect');
+            const transaction = db.transaction(["LOP"], "readonly");
+            const store = transaction.objectStore("LOP");
+            store.getAll().onsuccess = (e) => {
+                const listLop = e.target.result.filter(l => l.Status === 1);
+                listLop.forEach(lop => {
+                    const option = document.createElement('option');
+                    option.value = lop.MaLop;
+                    option.textContent = lop.TenLop;
+                    select.appendChild(option);
+                });
+            };
+        }
+
+        // 2. Logic chính: Đối soát và hiển thị danh sách chưa Feedback
+        async function loadPendingFeedbackData(filterMaLop) {
+            const tableBody = document.getElementById('resultTableBody');
+            tableBody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Đang phân tích dữ liệu...</td></tr>';
+
+            const transaction = db.transaction(["HOCVIEN", "GANTOPIC", "FEEDBACK", "TOPIC"], "readonly");
+            const getData = (storeName) => new Promise(res => {
+                transaction.objectStore(storeName).getAll().onsuccess = e => res(e.target.result);
+            });
+
+            const [allHocVien, allGanTopic, allFeedback, allTopics] = await Promise.all([
+                getData("HOCVIEN"), getData("GANTOPIC"), getData("FEEDBACK"), getData("TOPIC")
+            ]);
+
+            // --- BƯỚC 1: Tạo Danh sách số 1 (Kỳ vọng) ---
+            let dsKyVong = [];
+            allHocVien.filter(hv => hv.Status === 1).forEach(hv => {
+                // Lọc các Topic được gán cho lớp của học viên này
+                const assigned = allGanTopic.filter(gt => gt.MaLop === hv.MaLop);
+                assigned.forEach(gt => {
+                    dsKyVong.push({
+                        MaHocVien: hv.MaHocVien,
+                        TenHocVien: hv.TenHocVien,
+                        MaLop: hv.MaLop,
+                        MaTopic: gt.MaTopic
+                    });
+                });
+            });
+
+            // --- BƯỚC 2: Tạo Danh sách số 2 (Thực tế đã Feedback) ---
+            // (Chỉ cần so khớp MaHocVien và MaTopic từ allFeedback)
+
+            // --- BƯỚC 3: Tạo Danh sách số 3 (DS1 - DS2) ---
+            let dsChuaFB = dsKyVong.filter(item1 =>
+                !allFeedback.some(item2 =>
+                    item2.MaHocVien === item1.MaHocVien && item2.MaTopic === item1.MaTopic
+                )
+            );
+
+            // Lọc theo Lớp nếu có chọn [Mô tả query]
+            if (filterMaLop) {
+                dsChuaFB = dsChuaFB.filter(item => item.MaLop === filterMaLop);
+            }
+
+            // Render dữ liệu ra bảng
+            tableBody.innerHTML = '';
+            if (dsChuaFB.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Chúc mừng! Không có học viên nào nợ feedback.</td></tr>';
+                return;
+            }
+
+            dsChuaFB.forEach((item, index) => {
+                const topicInfo = allTopics.find(t => t.MaTopic === item.MaTopic);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${item.TenHocVien}</td>
+                    <td>${topicInfo ? topicInfo.TenTopic : item.MaTopic}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // 3. Xử lý sự kiện khi nhấn nút "Chọn" [Mô tả query]
+        function handleFilter() {
+            const selectedLop = document.getElementById('lopSelect').value;
+            loadPendingFeedbackData(selectedLop);
+        }
+
+        // 4. Hàm đăng xuất
+        function handleLogout() {
+            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+                sessionStorage.removeItem("adminLoggedIn");
+                window.location.href = "Admin_Login.html";
+            }
+        }
+    </script>
+</body>
+</html>

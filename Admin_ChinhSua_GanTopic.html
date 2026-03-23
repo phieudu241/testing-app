@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý gán topic - Feedback Online</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* CSS đồng nhất với hệ thống Admin,, */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; display: flex; flex-direction: column; min-height: 100vh; background-color: #f4f7f6; }
+
+        header { background-color: #007bff; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .logo { cursor: pointer; font-size: 24px; font-weight: bold; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .btn-header { background: #ffffff; color: #007bff; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-logout { background: #dc3545; color: white; }
+
+        .container { display: flex; flex: 1; }
+        nav { width: 250px; background-color: #343a40; color: white; min-height: calc(100vh - 110px); padding-top: 20px; }
+        nav a { display: flex; align-items: center; padding: 12px 20px; color: #adb5bd; text-decoration: none; transition: 0.3s; }
+        nav a:hover, nav a.active { background-color: #495057; color: white; }
+        nav i { margin-right: 15px; width: 20px; text-align: center; }
+
+        main { flex: 1; padding: 40px; background-color: white; margin: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .screen-title { color: black; font-size: 24px; margin-bottom: 25px; font-weight: bold; }
+
+        /* Nhóm điều khiển phía trên */
+        .control-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; }
+        .select-class { padding: 10px; border: 1px solid #ccc; border-radius: 4px; min-width: 250px; font-size: 16px; }
+        .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; color: white; transition: 0.3s; }
+        .btn-orange { background-color: #fd7e14; }
+        .btn-green { background-color: #28a745; text-decoration: none; display: inline-block; text-align: center; }
+        .btn-blue { background-color: #007bff; display: block; margin: 30px auto 0; padding: 12px 40px; }
+
+        /* Table định dạng, */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        table th, table td { border: 1px solid #dee2e6; padding: 12px; text-align: left; }
+        table th { background-color: #e9ecef; color: #333; }
+
+        .trainer-select { width: 100%; padding: 5px; border-radius: 4px; border: 1px solid #ddd; }
+        .trainer-select:disabled { background-color: #f8f9fa; color: #6c757d; cursor: not-allowed; }
+
+        .btn-action { padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-right: 5px; }
+        .btn-edit { background-color: #ffc107; color: black; }
+        .btn-delete { background-color: #dc3545; color: white; }
+
+        footer { background-color: #e9ecef; color: #6c757d; text-align: center; padding: 15px; font-size: 14px; border-top: 1px solid #dee2e6; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo" onclick="location.href='Admin_Homepage.html'"><i class="fas fa-comments"></i> FB Online</div>
+        <div class="header-right">
+            <span>Chào, <strong id="adminNameDisplay">Admin</strong></span>
+            <button class="btn-header btn-logout" onclick="handleLogout()">Đăng xuất</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <nav>
+            <a href="Admin_Homepage.html"><i class="fas fa-home"></i> Trang chủ</a>
+            <a href="Admin_QuanLy_Lop.html"><i class="fas fa-chalkboard"></i> Lớp</a>
+            <a href="Admin_QuanLy_HocVien.html"><i class="fas fa-user-graduate"></i> Học viên</a>
+            <a href="Admin_QuanLy_Trainer.html"><i class="fas fa-user-tie"></i> Trainer</a>
+            <a href="Admin_QuanLy_Topic.html"><i class="fas fa-book"></i> Topic</a>
+            <a href="Admin_QuanLy_Template.html"><i class="fas fa-file-alt"></i> Template</a>
+            <a href="Admin_ChinhSua_GanTopic.html" class="active"><i class="fas fa-link"></i> Gán topic</a>
+            <a href="Admin_QuanLy_HocVienChuaFB.html"><i class="fas fa-user-clock"></i> Học viên chưa FB</a>
+            <a href="Admin_XuatKetQua.html"><i class="fas fa-file-export"></i> Xuất kết quả</a>
+            <a href="Admin_XoaToanBo.html"><i class="fas fa-trash-alt"></i> Xóa toàn bộ</a>
+        </nav>
+
+        <main>
+            <div class="screen-title">Quản lý gán topic</div>
+
+            <div class="control-bar">
+                <select id="lopCombobox" class="select-class" onchange="loadGanTopicTable()">
+                    <option value="">-- Chọn lớp để gán topic --</option>
+                </select>
+                <button class="btn btn-orange" onclick="handleDeleteAll()">Xóa hết</button>
+                <button class="btn btn-green" onclick="location.href='Admin_TaoMoi_GanTopic.html'">Gán mới</button>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Topic</th>
+                        <th>Trainer</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody id="ganTopicTableBody">
+                    <!-- Dữ liệu được tải từ IndexedDB -->
+                </tbody>
+            </table>
+
+            <button class="btn btn-blue" onclick="handleHoanTat()">Hoàn tất</button>
+        </main>
+    </div>
+
+    <footer>
+        © 2024 Hệ thống Feedback Online - Thiết kế cho Quản trị viên. Phiên bản 1.0.0
+    </footer>
+
+    <script>
+        const dbName = "FeedbackOnlineDB";
+        let db;
+        let trainerList = [];
+
+        window.onload = function() {
+            // Kiểm tra đăng nhập,
+            const loggedInUser = sessionStorage.getItem("adminLoggedIn");
+            if (!loggedInUser) {
+                window.location.href = "Admin_Login.html";
+                return;
+            }
+            document.getElementById("adminNameDisplay").innerText = loggedInUser;
+
+            // Mở Database,
+            const request = indexedDB.open(dbName, 1);
+            request.onsuccess = (event) => {
+                db = event.target.result;
+                initScreen();
+            };
+        };
+
+        async function initScreen() {
+            await fetchTrainers(); // Tải danh sách trainer trước cho combobox trong bảng
+            loadClasses();
+        }
+
+        function fetchTrainers() {
+            return new Promise((resolve) => {
+                const transaction = db.transaction(["TRAINER"], "readonly");
+                const store = transaction.objectStore("TRAINER");
+                store.getAll().onsuccess = (e) => {
+                    trainerList = e.target.result.filter(t => t.Status === 1);
+                    resolve();
+                };
+            });
+        }
+
+        function loadClasses() {
+            const select = document.getElementById('lopCombobox');
+            const transaction = db.transaction(["LOP"], "readonly");
+            const store = transaction.objectStore("LOP");
+            store.getAll().onsuccess = (e) => {
+                const classes = e.target.result.filter(l => l.Status === 1);
+                classes.forEach(lop => {
+                    const opt = document.createElement('option');
+                    opt.value = lop.MaLop;
+                    opt.textContent = lop.TenLop;
+                    select.appendChild(opt);
+                });
+            };
+        }
+
+        function loadGanTopicTable() {
+            const maLop = document.getElementById('lopCombobox').value;
+            const tableBody = document.getElementById('ganTopicTableBody');
+            tableBody.innerHTML = '';
+
+            if (!maLop) return;
+
+            const transaction = db.transaction(["GANTOPIC", "TOPIC"], "readonly");
+            const ganStore = transaction.objectStore("GANTOPIC");
+            const topicStore = transaction.objectStore("TOPIC");
+
+            ganStore.getAll().onsuccess = (e) => {
+                const assignments = e.target.result.filter(item => item.MaLop === maLop && item.Status !== 0);
+                let stt = 1;
+
+                assignments.forEach(item => {
+                    topicStore.get(item.MaTopic).onsuccess = (ev) => {
+                        const topic = ev.target.result;
+                        const row = document.createElement('tr');
+                        row.dataset.id = item.MaGanTopic;
+
+                        let trainerOptions = trainerList.map(t =>
+                            `<option value="${t.MaTrainer}" ${t.MaTrainer === item.MaTrainer ? 'selected' : ''}>${t.TenTrainer}</option>`
+                        ).join('');
+
+                        row.innerHTML = `
+                            <td>${stt++}</td>
+                            <td>${topic ? topic.TenTopic : item.MaTopic}</td>
+                            <td>
+                                <select class="trainer-select" disabled>
+                                    ${trainerOptions}
+                                </select>
+                            </td>
+                            <td>
+                                <button class="btn-action btn-edit" onclick="enableRow(this)">Sửa</button>
+                                <button class="btn-action btn-delete" onclick="handleDeleteRow('${item.MaGanTopic}')">Xóa</button>
+                            </td>
+                        `;
+                        tableBody.appendChild(row);
+                    };
+                });
+            };
+        }
+
+        // Kích hoạt hàng để sửa,
+        function enableRow(btn) {
+            const row = btn.closest('tr');
+            row.querySelector('.trainer-select').disabled = false;
+        }
+
+        // Logic xóa ảo từng dòng,,
+        function handleDeleteRow(id) {
+            if (confirm("Bạn muốn xóa dữ liệu gán này?")) {
+                const transaction = db.transaction(["GANTOPIC"], "readwrite");
+                const store = transaction.objectStore("GANTOPIC");
+                store.get(id).onsuccess = (e) => {
+                    const data = e.target.result;
+                    data.Status = 0; // Cập nhật trạng thái xóa ảo
+                    store.put(data).onsuccess = () => {
+                        loadGanTopicTable();
+                    };
+                };
+            }
+        }
+
+        // Logic xóa hết theo lớp
+        function handleDeleteAll() {
+            const maLop = document.getElementById('lopCombobox').value;
+            if (!maLop) {
+                alert("Vui lòng chọn một lớp!");
+                return;
+            }
+
+            if (confirm("Bạn có chắc chắn muốn xóa tất cả các lệnh gán của lớp này?")) {
+                const transaction = db.transaction(["GANTOPIC"], "readwrite");
+                const store = transaction.objectStore("GANTOPIC");
+                store.getAll().onsuccess = (e) => {
+                    const list = e.target.result.filter(item => item.MaLop === maLop);
+                    list.forEach(item => {
+                        item.Status = 0;
+                        store.put(item);
+                    });
+                    transaction.oncomplete = () => {
+                        alert("Đã xóa tất cả lệnh gán của lớp!");
+                        loadGanTopicTable();
+                    };
+                };
+            }
+        }
+
+        // Lưu thay đổi hàng loạt và ở lại trang
+        function handleHoanTat() {
+            const rows = document.querySelectorAll('#ganTopicTableBody tr');
+            if (rows.length === 0) return;
+
+            const transaction = db.transaction(["GANTOPIC"], "readwrite");
+            const store = transaction.objectStore("GANTOPIC");
+
+            rows.forEach(row => {
+                const id = row.dataset.id;
+                const newTrainer = row.querySelector('.trainer-select').value;
+
+                store.get(id).onsuccess = (e) => {
+                    const data = e.target.result;
+                    if (data.MaTrainer !== newTrainer) {
+                        data.MaTrainer = newTrainer;
+                        store.put(data);
+                    }
+                };
+            });
+
+            transaction.oncomplete = () => {
+                alert("Đã lưu tất cả thay đổi thành công!");
+                loadGanTopicTable(); // Vẫn ở lại màn hình này theo yêu cầu
+            };
+        }
+
+        function handleLogout() {
+            if (confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+                sessionStorage.removeItem("adminLoggedIn");
+                window.location.href = "Admin_Login.html";
+            }
+        }
+    </script>
+</body>
+</html>

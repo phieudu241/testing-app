@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gán topic mới - Feedback Online</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Tận dụng CSS đồng nhất từ hệ thống,, */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; display: flex; flex-direction: column; min-height: 100vh; background-color: #f4f7f6; }
+
+        header { background-color: #007bff; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .logo { cursor: pointer; font-size: 24px; font-weight: bold; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .btn-header { background: #ffffff; color: #007bff; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-logout { background: #dc3545; color: white; }
+
+        .container { display: flex; flex: 1; }
+        nav { width: 250px; background-color: #343a40; color: white; min-height: calc(100vh - 110px); padding-top: 20px; }
+        nav a { display: flex; align-items: center; padding: 12px 20px; color: #adb5bd; text-decoration: none; transition: 0.3s; }
+        nav a:hover, nav a.active { background-color: #495057; color: white; }
+        nav i { margin-right: 15px; width: 20px; text-align: center; }
+
+        main { flex: 1; padding: 40px; background-color: white; margin: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .screen-title { color: black; font-size: 24px; margin-bottom: 30px; font-weight: bold; }
+
+        /* Bố cục dàn hàng ngang cho các Label [Mô tả query] */
+        .assignment-header { display: flex; gap: 30px; margin-bottom: 10px; }
+        .header-item { flex: 1; font-weight: bold; color: black; }
+
+        .assignment-controls { display: flex; gap: 30px; align-items: flex-start; }
+        .control-group { flex: 1; display: flex; flex-direction: column; }
+
+        select { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; width: 100%; }
+
+        /* Table định dạng Topic [Mô tả query] */
+        .topic-table-container { flex: 1; }
+        table { width: 100%; border-collapse: collapse; }
+        table th, table td { border: 1px solid #dee2e6; padding: 12px; text-align: left; }
+        table th { background-color: #e9ecef; }
+        .text-center { text-align: center; }
+
+        .btn-gan { background-color: #28a745; color: white; padding: 12px 40px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 16px; display: block; margin: 40px auto 0; transition: 0.3s; }
+        .btn-gan:hover { background-color: #218838; }
+
+        footer { background-color: #e9ecef; color: #6c757d; text-align: center; padding: 15px; font-size: 14px; border-top: 1px solid #dee2e6; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo" onclick="location.href='Admin_Homepage.html'"><i class="fas fa-comments"></i> FB Online</div>
+        <div class="header-right">
+            <span>Chào, <strong id="adminNameDisplay">Admin</strong></span>
+            <button class="btn-header btn-logout" onclick="handleLogout()">Đăng xuất</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <nav>
+            <a href="Admin_Homepage.html"><i class="fas fa-home"></i> Trang chủ</a>
+            <a href="Admin_QuanLy_Lop.html"><i class="fas fa-chalkboard"></i> Lớp</a>
+            <a href="Admin_QuanLy_HocVien.html"><i class="fas fa-user-graduate"></i> Học viên</a>
+            <a href="Admin_QuanLy_Trainer.html"><i class="fas fa-user-tie"></i> Trainer</a>
+            <a href="Admin_QuanLy_Topic.html"><i class="fas fa-book"></i> Topic</a>
+            <a href="Admin_QuanLy_Template.html"><i class="fas fa-file-alt"></i> Template</a>
+            <a href="Admin_QuanLy_GanTopic.html" class="active"><i class="fas fa-link"></i> Gán topic</a>
+            <a href="Admin_QuanLy_HocVienChuaFB.html"><i class="fas fa-user-clock"></i> Học viên chưa FB</a>
+            <a href="Admin_XuatKetQua.html"><i class="fas fa-file-export"></i> Xuất kết quả</a>
+            <a href="Admin_XoaToanBo.html"><i class="fas fa-trash-alt"></i> Xóa toàn bộ</a>
+        </nav>
+
+        <main>
+            <div class="screen-title">Gán topic</div>
+
+            <!-- Hàng chứa các Label [Mô tả query] -->
+            <div class="assignment-header">
+                <div class="header-item">Lớp</div>
+                <div class="header-item">Trainer</div>
+                <div class="header-item">Topic</div>
+            </div>
+
+            <!-- Hàng chứa các Control tương ứng [Mô tả query] -->
+            <div class="assignment-controls">
+                <div class="control-group">
+                    <select id="lopSelect">
+                        <option value="">-- Chọn lớp --</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <select id="trainerSelect">
+                        <option value="">-- Chọn trainer --</option>
+                    </select>
+                </div>
+                <div class="topic-table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Topic</th>
+                                <th class="text-center">Chọn</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topicTableBody">
+                            <!-- Danh sách Topic render từ DB -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <button class="btn-gan" onclick="handleGan()">Gán</button>
+        </main>
+    </div>
+
+    <footer>
+        © 2024 Hệ thống Feedback Online - Thiết kế cho Quản trị viên. Phiên bản 1.0.0
+    </footer>
+
+    <script>
+        const dbName = "FeedbackOnlineDB";
+        let db;
+
+        window.onload = function() {
+            // Kiểm tra đăng nhập,,
+            const loggedInUser = sessionStorage.getItem("adminLoggedIn");
+            if (!loggedInUser) {
+                window.location.href = "Admin_Login.html";
+                return;
+            }
+            document.getElementById("adminNameDisplay").innerText = loggedInUser;
+
+            // Mở Database,,
+            const request = indexedDB.open(dbName, 1);
+            request.onsuccess = (event) => {
+                db = event.target.result;
+                loadData();
+            };
+        };
+
+        function loadData() {
+            loadClasses();
+            loadTrainers();
+            loadTopics();
+        }
+
+        // Tải danh sách lớp (Status = 1),,
+        function loadClasses() {
+            const select = document.getElementById('lopSelect');
+            const transaction = db.transaction(["LOP"], "readonly");
+            const store = transaction.objectStore("LOP");
+            store.getAll().onsuccess = (e) => {
+                e.target.result.filter(l => l.Status === 1).forEach(lop => {
+                    const opt = document.createElement('option');
+                    opt.value = lop.MaLop;
+                    opt.textContent = lop.TenLop;
+                    select.appendChild(opt);
+                });
+            };
+        }
+
+        // Tải danh sách Trainer (Status = 1),
+        function loadTrainers() {
+            const select = document.getElementById('trainerSelect');
+            const transaction = db.transaction(["TRAINER"], "readonly");
+            const store = transaction.objectStore("TRAINER");
+            store.getAll().onsuccess = (e) => {
+                e.target.result.filter(t => t.Status === 1).forEach(tr => {
+                    const opt = document.createElement('option');
+                    opt.value = tr.MaTrainer;
+                    opt.textContent = tr.TenTrainer;
+                    select.appendChild(opt);
+                });
+            };
+        }
+
+        // Tải danh sách Topic vào bảng có checkbox [Mô tả query],
+        function loadTopics() {
+            const tableBody = document.getElementById('topicTableBody');
+            const transaction = db.transaction(["TOPIC"], "readonly");
+            const store = transaction.objectStore("TOPIC");
+            store.getAll().onsuccess = (e) => {
+                e.target.result.filter(tp => tp.Status === 1).forEach(topic => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${topic.TenTopic}</td>
+                        <td class="text-center">
+                            <input type="checkbox" class="topic-checkbox" value="${topic.MaTopic}">
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            };
+        }
+
+        // Logic xử lý khi nhấn nút "Gán" [Mô tả query],,
+        function handleGan() {
+            const maLop = document.getElementById('lopSelect').value;
+            const maTrainer = document.getElementById('trainerSelect').value;
+            const selectedTopics = Array.from(document.querySelectorAll('.topic-checkbox:checked'))
+                                        .map(cb => cb.value);
+
+            if (!maLop || !maTrainer || selectedTopics.length === 0) {
+                alert("Vui lòng chọn đầy đủ Lớp, Trainer và ít nhất một Topic!");
+                return;
+            }
+
+            const transaction = db.transaction(["GANTOPIC"], "readwrite");
+            const store = transaction.objectStore("GANTOPIC");
+
+            // Mỗi topic được chọn sẽ tạo thành một bản ghi trong bảng GANTOPIC,
+            selectedTopics.forEach((maTopic, index) => {
+                const newGan = {
+                    MaGanTopic: "GT" + Date.now() + "_" + index, // Tạo mã duy nhất,
+                    MaLop: maLop,
+                    MaTrainer: maTrainer,
+                    MaTopic: maTopic,
+                    Status: 1 // Trạng thái hoạt động
+                };
+                store.add(newGan);
+            });
+
+            transaction.oncomplete = () => {
+                alert("Gán topic thành công!");
+                window.location.href = "Admin_QuanLy_GanTopic.html"; // Quay về màn hình danh sách [Mô tả query]
+            };
+
+            transaction.onerror = (e) => {
+                console.error("Lỗi khi gán topic:", e.target.error);
+                alert("Có lỗi xảy ra khi lưu dữ liệu.");
+            };
+        }
+
+        function handleLogout() {
+            if (confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+                sessionStorage.removeItem("adminLoggedIn");
+                window.location.href = "Admin_Login.html";
+            }
+        }
+    </script>
+</body>
+</html>

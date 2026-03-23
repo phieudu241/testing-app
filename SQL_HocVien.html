@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL HocVien Query Tool</title>
+    <style>
+        /* Định dạng giao diện dựa trên tiêu chuẩn hệ thống [1, 3] */
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f4f7f6; }
+        
+        /* Label tên màn hình màu đen [User Prompt, 577] */
+        .screen-title { color: black; font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+        
+        table { width: 100%; border-collapse: collapse; background-color: white; margin-bottom: 20px; }
+        table, th, td { border: 1px solid #dee2e6; }
+        th, td { padding: 12px; text-align: left; }
+        th { background-color: #e9ecef; }
+        
+        /* Style cho bảng truy vấn [3] */
+        .query-table td:last-child { width: 100px; text-align: center; }
+        .input-sql { width: 200px; padding: 5px; border: 1px solid #ccc; border-radius: 4px; }
+        
+        button {
+            padding: 8px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        button:hover { background-color: #0056b3; }
+        
+        hr { border: 0; border-top: 2px solid #333; margin: 30px 0; }
+    </style>
+</head>
+<body>
+
+    <!-- Tên màn hình [User Prompt] -->
+    <div class="screen-title">Truy vấn SQL cho bảng HOCVIEN</div>
+
+    <!-- Table thứ nhất: Chứa các câu lệnh SQL [User Prompt] -->
+    <table class="query-table">
+        <tbody>
+            <!-- Hàng 1: Select toàn bộ -->
+            <tr>
+                <td>Select * from HOCVIEN order by MaHocVien</td>
+                <td><button onclick="handleQueryAll()">RUN</button></td> <!-- Button số 1 -->
+            </tr>
+            <!-- Hàng 2: Select theo MaHocVien -->
+            <tr>
+                <td>
+                    Select * from HOCVIEN where MaHocVien = 
+                    <input type="text" id="textbox2" class="input-sql" placeholder="Nhập mã học viên...">
+                </td>
+                <td><button onclick="handleQueryById()">RUN</button></td> <!-- Button số 2 -->
+            </tr>
+            <!-- Hàng 3: Select theo TenHocVien (Tìm kiếm tương đối) -->
+            <tr>
+                <td>
+                    Select * from HOCVIEN where TenHocVien = 
+                    <input type="text" id="textbox3" class="input-sql" placeholder="Nhập tên...">
+                </td>
+                <td><button onclick="handleQueryByName()">RUN</button></td> <!-- Button số 3 -->
+            </tr>
+            <!-- Hàng 4: Select theo MaLop -->
+            <tr>
+                <td>
+                    Select * from HOCVIEN where MaLop = 
+                    <input type="text" id="textbox4" class="input-sql" placeholder="Nhập mã lớp...">
+                </td>
+                <td><button onclick="handleQueryByClass()">RUN</button></td> <!-- Button số 4 -->
+            </tr>
+            <!-- Hàng 5: Select theo Status -->
+            <tr>
+                <td>
+                    Select * from HOCVIEN where Status = 
+                    <input type="number" id="textbox5" class="input-sql" placeholder="0 hoặc 1">
+                </td>
+                <td><button onclick="handleQueryByStatus()">RUN</button></td> <!-- Button số 5 -->
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Đường kẻ ngang [User Prompt] -->
+    <hr>
+
+    <!-- Table thứ hai: Hiển thị kết quả [User Prompt] -->
+    <table id="resultTable">
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Mã học viên</th>
+                <th>Tên học viên</th>
+                <th>Password</th>
+                <th>Mã lớp</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="resultBody">
+            <!-- Dữ liệu sẽ hiển thị ở đây -->
+        </tbody>
+    </table>
+
+    <script>
+        const dbName = "FeedbackOnlineDB";
+        let db;
+
+        // Mở kết nối Database [4, 5]
+        const request = indexedDB.open(dbName, 1);
+        request.onsuccess = (event) => {
+            db = event.target.result;
+            console.log("Database opened for SQL_HocVien");
+        };
+
+        // Hàm hiển thị dữ liệu ra Table thứ 2 [User Prompt, 582]
+        function renderTable(data) {
+            const tbody = document.getElementById('resultBody');
+            tbody.innerHTML = ''; 
+            if (!data) return;
+
+            const list = Array.isArray(data) ? data : [data];
+            list.forEach((item, index) => {
+                const row = `<tr>
+                    <td>${index + 1}</td>
+                    <td>${item.MaHocVien}</td>
+                    <td>${item.TenHocVien}</td>
+                    <td>${item.Password}</td>
+                    <td>${item.MaLop}</td>
+                    <td>${item.Status}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // Button 1: Lấy toàn bộ, tự động sắp xếp theo khóa chính MaHocVien [2, 6]
+        function handleQueryAll() {
+            const store = db.transaction(["HOCVIEN"], "readonly").objectStore("HOCVIEN");
+            store.getAll().onsuccess = (e) => renderTable(e.target.result);
+        }
+
+        // Button 2: Tìm theo mã học viên (Khóa chính) [7, 8]
+        function handleQueryById() {
+            const val = document.getElementById('textbox2').value.trim();
+            if (!val) return alert("Vui lòng nhập mã!");
+            const store = db.transaction(["HOCVIEN"], "readonly").objectStore("HOCVIEN");
+            store.get(val).onsuccess = (e) => {
+                if (e.target.result) renderTable(e.target.result);
+                else alert("Không tìm thấy!");
+            };
+        }
+
+        // Button 3: Tìm kiếm tương đối theo tên (Dùng filter JS vì không có Index tên) [User Prompt]
+        function handleQueryByName() {
+            const val = document.getElementById('textbox3').value.trim().toLowerCase();
+            if (!val) return alert("Vui lòng nhập tên!");
+            const store = db.transaction(["HOCVIEN"], "readonly").objectStore("HOCVIEN");
+            store.getAll().onsuccess = (e) => {
+                const filtered = e.target.result.filter(hv => hv.TenHocVien.toLowerCase().includes(val));
+                renderTable(filtered);
+            };
+        }
+
+        // Button 4: Tìm theo mã lớp (Sử dụng Index MaLop để tối ưu) [9, 10]
+        function handleQueryByClass() {
+            const val = document.getElementById('textbox4').value.trim();
+            if (!val) return alert("Vui lòng nhập mã lớp!");
+            const store = db.transaction(["HOCVIEN"], "readonly").objectStore("HOCVIEN");
+            const index = store.index("MaLop");
+            index.getAll(val).onsuccess = (e) => renderTable(e.target.result);
+        }
+
+        // Button 5: Tìm theo trạng thái [User Prompt]
+        function handleQueryByStatus() {
+            const val = parseInt(document.getElementById('textbox5').value);
+            if (isNaN(val)) return alert("Vui lòng nhập trạng thái (0 hoặc 1)!");
+            const store = db.transaction(["HOCVIEN"], "readonly").objectStore("HOCVIEN");
+            store.getAll().onsuccess = (e) => {
+                const filtered = e.target.result.filter(hv => hv.Status === val);
+                renderTable(filtered);
+            };
+        }
+    </script>
+</body>
+</html>

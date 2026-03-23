@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý học viên - Feedback Online</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* CSS đồng nhất với hệ thống Admin */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; display: flex; flex-direction: column; min-height: 100vh; background-color: #f4f7f6; }
+        header { background-color: #007bff; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .logo { cursor: pointer; font-size: 24px; font-weight: bold; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .btn-header { background: #ffffff; color: #007bff; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-logout { background: #dc3545; color: white; }
+
+        .container { display: flex; flex: 1; }
+        nav { width: 250px; background-color: #343a40; color: white; min-height: calc(100vh - 110px); padding-top: 20px; }
+        nav a { display: flex; align-items: center; padding: 12px 20px; color: #adb5bd; text-decoration: none; transition: 0.3s; }
+        nav a:hover, nav a.active { background-color: #495057; color: white; }
+        nav i { margin-right: 15px; width: 20px; text-align: center; }
+
+        main { flex: 1; padding: 40px; background-color: white; margin: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .screen-title { color: black; font-size: 24px; margin-bottom: 20px; font-weight: bold; }
+
+        /* Nhóm nút chức năng [Mô tả query] */
+        .action-bar { margin-bottom: 20px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .btn { padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; color: white; transition: 0.3s; text-decoration: none; font-size: 14px; }
+        .btn-green { background-color: #28a745; } /* Tạo mới học viên */
+        .btn-orange { background-color: #fd7e14; } /* Tạo mới theo file */
+        .btn-blue { background-color: #007bff; } /* Hướng dẫn import */
+        .btn-edit { background-color: #ffc107; color: black; margin-right: 5px; }
+        .btn-delete { background-color: #dc3545; }
+
+        /* Combobox Lớp [Mô tả query] */
+        .filter-select { padding: 10px; border: 1px solid #ccc; border-radius: 4px; min-width: 150px; font-size: 14px; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        table th, table td { border: 1px solid #dee2e6; padding: 12px; text-align: left; }
+        table th { background-color: #e9ecef; color: #333; }
+
+        footer { background-color: #e9ecef; color: #6c757d; text-align: center; padding: 15px; font-size: 14px; border-top: 1px solid #dee2e6; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo" onclick="location.href='Admin_Homepage.html'"><i class="fas fa-comments"></i> FB Online</div>
+    <div class="header-right">
+        <span>Chào, <strong id="adminNameDisplay">Admin</strong></span>
+        <button class="btn-header btn-logout" onclick="handleLogout()">Đăng xuất</button>
+    </div>
+</header>
+
+<div class="container">
+    <nav>
+        <a href="Admin_Homepage.html"><i class="fas fa-home"></i> Trang chủ</a>
+        <a href="Admin_QuanLy_Lop.html"><i class="fas fa-chalkboard"></i> Lớp</a>
+        <a href="Admin_QuanLy_HocVien.html" class="active"><i class="fas fa-user-graduate"></i> Học viên</a>
+        <a href="Admin_QuanLy_Trainer.html"><i class="fas fa-user-tie"></i> Trainer</a>
+        <a href="Admin_QuanLy_Topic.html"><i class="fas fa-book"></i> Topic</a>
+        <a href="Admin_QuanLy_Template.html"><i class="fas fa-file-alt"></i> Template</a>
+        <a href="Admin_QuanLy_GanTopic.html"><i class="fas fa-link"></i> Gán topic</a>
+        <a href="Admin_QuanLy_HocVienChuaFB.html"><i class="fas fa-user-clock"></i> Học viên chưa FB</a>
+        <a href="Admin_XuatKetQua.html"><i class="fas fa-file-export"></i> Xuất kết quả</a>
+        <a href="Admin_XoaToanBo.html"><i class="fas fa-trash-alt"></i> Xóa toàn bộ</a>
+    </nav>
+
+    <main>
+        <div class="screen-title">Quản lý học viên</div>
+
+        <div class="action-bar">
+            <button class="btn btn-green" onclick="location.href='Admin_TaoMoi_HocVien.html'">Tạo mới học viên</button>
+            <button class="btn btn-orange" onclick="location.href='Admin_TaoMoi_HocVien_TheoFile.html'">Tạo mới học viên theo file</button>
+            <button class="btn btn-blue" onclick="downloadCSVTemplate()">Hướng dẫn import file</button>
+        </div>
+
+        <div class="action-bar">
+            <select id="classFilter" class="filter-select" onchange="loadStudentData()">
+                <option value="">Lớp</option>
+            </select>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Account</th>
+                    <th>Tên học viên</th>
+                    <th>Tên lớp</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody id="hocVienTableBody"></tbody>
+        </table>
+    </main>
+</div>
+
+<footer>© 2024 Hệ thống Feedback Online - Thiết kế cho Quản trị viên. Phiên bản 1.0.0</footer>
+
+<script>
+    const dbName = "FeedbackOnlineDB";
+    let db;
+
+    window.onload = function() {
+        const loggedInUser = sessionStorage.getItem("adminLoggedIn");
+        if (!loggedInUser) {
+            alert("Vui lòng đăng nhập!");
+            window.location.href = "Admin_Login.html";
+            return;
+        }
+        document.getElementById("adminNameDisplay").innerText = loggedInUser;
+
+        const request = indexedDB.open(dbName, 1);
+        request.onsuccess = (event) => {
+            db = event.target.result;
+            loadClassList(); // Tải danh sách lớp vào combobox
+            loadStudentData(); // Tải danh sách học viên
+        };
+    };
+
+    // 1. Tải danh sách lớp vào Combobox để lọc
+    function loadClassList() {
+        const select = document.getElementById('classFilter');
+        const transaction = db.transaction(["LOP"], "readonly");
+        const store = transaction.objectStore("LOP");
+        store.getAll().onsuccess = (e) => {
+            const classes = e.target.result;
+            classes.forEach(lop => {
+                if (lop.Status === 1) {
+                    const option = document.createElement('option');
+                    option.value = lop.MaLop;
+                    option.textContent = lop.TenLop;
+                    select.appendChild(option);
+                }
+            });
+        };
+    }
+
+    // 2. Tải và hiển thị danh sách học viên
+    async function loadStudentData() {
+        const tableBody = document.getElementById('hocVienTableBody');
+        const filterMaLop = document.getElementById('classFilter').value;
+        tableBody.innerHTML = '';
+
+        const transaction = db.transaction(["HOCVIEN", "LOP"], "readonly");
+        const studentStore = transaction.objectStore("HOCVIEN");
+        const classStore = transaction.objectStore("LOP");
+
+        studentStore.getAll().onsuccess = async (e) => {
+            const students = e.target.result;
+            let stt = 1;
+
+            for (const hv of students) {
+                // Chỉ hiện học viên Status=1 và khớp mã lớp nếu có lọc [Mô tả query, 140]
+                if (hv.Status === 1 && (!filterMaLop || hv.MaLop === filterMaLop)) {
+
+                    // Lấy tên lớp từ bảng LOP
+                    const lopReq = classStore.get(hv.MaLop);
+                    lopReq.onsuccess = () => {
+                        const lop = lopReq.result;
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${stt++}</td>
+                            <td>${hv.MaHocVien}</td>
+                            <td>${hv.TenHocVien}</td>
+                            <td>${lop ? lop.TenLop : hv.MaLop}</td>
+                            <td>
+                                <button class="btn btn-edit" onclick="handleEdit('${hv.MaHocVien}')">Sửa</button>
+                                <button class="btn btn-delete" onclick="handleDelete('${hv.MaHocVien}')">Xóa</button>
+                            </td>
+                        `;
+                        tableBody.appendChild(row);
+                    };
+                }
+            }
+        };
+    }
+
+    // 3. Logic Xóa ảo (Vô hiệu hóa) [Mô tả query, 142, 143]
+    function handleDelete(maHV) {
+        if (confirm("Bạn muốn vô hiệu hóa học viên này?")) {
+            const transaction = db.transaction(["HOCVIEN"], "readwrite");
+            const store = transaction.objectStore("HOCVIEN");
+            const getReq = store.get(maHV);
+
+            getReq.onsuccess = () => {
+                const data = getReq.result;
+                data.Status = 0; // Xóa ảo
+                store.put(data).onsuccess = () => {
+                    alert("Đã vô hiệu hóa học viên!");
+                    loadStudentData();
+                };
+            };
+        }
+    }
+
+    // 4. Điều hướng sửa học viên
+    function handleEdit(maHV) {
+        sessionStorage.setItem("EditMaHocVien", maHV);
+        window.location.href = "Admin_ChinhSua_HocVien.html";
+    }
+
+    // 5. Tự động tải file CSV Template [Mô tả query]
+    function downloadCSVTemplate() {
+        const csvContent = "MaHocVien,TenHocVien,Password,MaLop\nHV001,Nguyen Van A,123456,L01\nHV002,Tran Thi B,abcdef,L02";
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", "Template_Import_HocVien.csv");
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function handleLogout() {
+        if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            sessionStorage.removeItem("adminLoggedIn");
+            window.location.href = "Admin_Login.html";
+        }
+    }
+</script>
+</body>
+</html>

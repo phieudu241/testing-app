@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Feedback Online</title>
+    <style>
+        /* Giữ nguyên bố cục giao diện hiện tại [4], [5] */
+        body { font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background-color: #f0f2f5; }
+        .login-container { background-color: #ffffff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 350px; }
+        h2 { text-align: center; color: #333; margin-bottom: 25px; }
+        .form-group { margin-bottom: 15px; }
+        input[type="text"], input[type="password"] { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 15px; }
+        .error-message { color: red; font-size: 0.9em; margin-top: 5px; display: none; }
+        button { width: 100%; padding: 10px; margin-top: 10px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; transition: 0.3s; }
+        .btn-login { background-color: #007bff; color: white; }
+        .btn-login:hover { background-color: #0056b3; }
+        .btn-user-page { background-color: #6c757d; color: white; }
+        .btn-user-page:hover { background-color: #5a6268; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h2>Tên đăng nhập cho Admin</h2>
+        <div class="form-group">
+            <!-- Tự động focus vào ô Username khi tải trang [6], [7] -->
+            <input type="text" id="username" placeholder="Username" autofocus>
+        </div>
+        <div class="form-group">
+            <input type="password" id="password" placeholder="Password">
+        </div>
+        <div id="error-box" class="error-message"></div>
+        <button class="btn-login" onclick="handleLogin()">Login</button>
+        <button class="btn-user-page" onclick="goToUserLogin()">Trang đăng nhập cho user</button>
+    </div>
+
+    <script>
+        const dbName = "FeedbackOnlineDB";
+        let db;
+
+        // 1. Khởi tạo Database và các Object Stores với đầy đủ Index [8], [1], [9]
+        const request = indexedDB.open(dbName, 1);
+
+        request.onupgradeneeded = (event) => {
+            db = event.target.result;
+
+            // Bảng ADMIN
+            if (!db.objectStoreNames.contains("ADMIN")) {
+                db.createObjectStore("ADMIN", { keyPath: "username" });
+            }
+
+            // Bảng HOCVIEN
+            if (!db.objectStoreNames.contains("HOCVIEN")) {
+                const hocVienStore = db.createObjectStore("HOCVIEN", { keyPath: "MaHocVien" });
+                hocVienStore.createIndex("MaLop", "MaLop", { unique: false });
+            }
+
+            // Bảng TEMPLATE
+            if (!db.objectStoreNames.contains("TEMPLATE")) {
+                db.createObjectStore("TEMPLATE", { keyPath: "MaTemplate" });
+            }
+
+            // Bảng LOP
+            if (!db.objectStoreNames.contains("LOP")) {
+                const lopStore = db.createObjectStore("LOP", { keyPath: "MaLop" });
+                lopStore.createIndex("MaTemplate", "MaTemplate", { unique: false });
+            }
+
+            // Bảng CAUHOI - ĐÃ SỬA LỖI: Thêm index MaTemplate để màn hình quản lý có thể đếm câu hỏi [1], [3]
+            if (!db.objectStoreNames.contains("CAUHOI")) {
+                const cauHoiStore = db.createObjectStore("CAUHOI", { keyPath: "MaCauHoi" });
+                cauHoiStore.createIndex("MaTemplate", "MaTemplate", { unique: false }); 
+            }
+
+            // Bảng TOPIC và TRAINER
+            if (!db.objectStoreNames.contains("TOPIC")) db.createObjectStore("TOPIC", { keyPath: "MaTopic" });
+            if (!db.objectStoreNames.contains("TRAINER")) db.createObjectStore("TRAINER", { keyPath: "MaTrainer" });
+
+            // Bảng GANTOPIC
+            if (!db.objectStoreNames.contains("GANTOPIC")) {
+                const ganTopicStore = db.createObjectStore("GANTOPIC", { keyPath: "MaGanTopic" });
+                ganTopicStore.createIndex("MaLop", "MaLop", { unique: false });
+                ganTopicStore.createIndex("MaTrainer", "MaTrainer", { unique: false });
+                ganTopicStore.createIndex("MaTopic", "MaTopic", { unique: false });
+            }
+
+            // Bảng FEEDBACK
+            if (!db.objectStoreNames.contains("FEEDBACK")) {
+                const feedbackStore = db.createObjectStore("FEEDBACK", { keyPath: "MaFeedback" });
+                feedbackStore.createIndex("MaLop", "MaLop", { unique: false });
+                feedbackStore.createIndex("MaTemplate", "MaTemplate", { unique: false });
+                feedbackStore.createIndex("MaHocVien", "MaHocVien", { unique: false });
+                feedbackStore.createIndex("MaTopic", "MaTopic", { unique: false });
+                feedbackStore.createIndex("MaTrainer", "MaTrainer", { unique: false });
+            }
+
+            // Bảng CHITIETFEEDBACK
+            if (!db.objectStoreNames.contains("CHITIETFEEDBACK")) {
+                const chiTietStore = db.createObjectStore("CHITIETFEEDBACK", { keyPath: ["MaFeedback", "MaCauHoi"] });
+                chiTietStore.createIndex("MaFeedback", "MaFeedback", { unique: false });
+            }
+        };
+
+        request.onsuccess = (event) => {
+            db = event.target.result;
+            initDefaultAdmin(); // Khởi tạo admin/12345 [10]
+        };
+
+        // 2. Tự động thêm tài khoản admin mặc định [11], [12]
+        function initDefaultAdmin() {
+            const transaction = db.transaction(["ADMIN"], "readwrite");
+            const store = transaction.objectStore("ADMIN");
+            const checkRequest = store.get("admin");
+            checkRequest.onsuccess = () => {
+                if (!checkRequest.result) {
+                    store.add({ username: "admin", password: "12345" });
+                }
+            };
+        }
+
+        // 3. Xử lý Logic đăng nhập và lưu Session [13], [14]
+        function handleLogin() {
+            const userInp = document.getElementById('username').value.trim();
+            const passInp = document.getElementById('password').value.trim();
+            const errorBox = document.getElementById('error-box');
+
+            errorBox.style.display = 'none';
+
+            if (!userInp || !passInp) {
+                showError("Vui lòng nhập đầy đủ Tên đăng nhập và Mật khẩu!");
+                return;
+            }
+
+            const transaction = db.transaction(["ADMIN"], "readonly");
+            const store = transaction.objectStore("ADMIN");
+            const getRequest = store.get(userInp);
+
+            getRequest.onsuccess = () => {
+                const adminData = getRequest.result;
+                if (!adminData) {
+                    showError("Tài khoản Admin không tồn tại!");
+                } else if (adminData.password !== passInp) {
+                    showError("Mật khẩu không chính xác!");
+                } else {
+                    alert("Đăng nhập thành công!");
+                    // Lưu trạng thái đăng nhập để các màn hình sau kiểm tra quyền [14], [15]
+                    sessionStorage.setItem("adminLoggedIn", userInp);
+                    window.location.href = "Admin_Homepage.html";
+                }
+            };
+        }
+
+        function showError(message) {
+            const errorBox = document.getElementById('error-box');
+            errorBox.innerText = message;
+            errorBox.style.display = 'block';
+        }
+
+        function goToUserLogin() {
+            window.location.href = "User_Login.html";
+        }
+    </script>
+</body>
+</html>

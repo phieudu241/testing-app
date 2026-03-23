@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chỉnh sửa Trainer - Feedback Online</title>
+    <!-- Sử dụng Font Awesome cho các icon đồng nhất hệ thống [3] -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Tận dụng CSS đồng nhất từ hệ thống [3-7] */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; display: flex; flex-direction: column; min-height: 100vh; background-color: #f4f7f6; }
+        header { background-color: #007bff; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .logo { cursor: pointer; font-size: 24px; font-weight: bold; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .btn-header { background: #ffffff; color: #007bff; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-logout { background: #dc3545; color: white; }
+        .container { display: flex; flex: 1; }
+        nav { width: 250px; background-color: #343a40; color: white; min-height: calc(100vh - 110px); padding-top: 20px; }
+        nav a { display: flex; align-items: center; padding: 12px 20px; color: #adb5bd; text-decoration: none; transition: 0.3s; }
+        nav a:hover, nav a.active { background-color: #495057; color: white; }
+        nav i { margin-right: 15px; width: 20px; text-align: center; }
+        main { flex: 1; padding: 40px; background-color: white; margin: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .screen-title { color: black; font-size: 24px; margin-bottom: 30px; font-weight: bold; }
+        .form-group { display: flex; align-items: center; margin-bottom: 25px; gap: 20px; }
+        .form-group label { font-weight: bold; color: black; width: 120px; }
+        .form-group input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; max-width: 400px; }
+        /* Vô hiệu hóa mã trainer để bảo vệ khóa chính [6, 8] */
+        .form-group input:disabled { background-color: #e9ecef; cursor: not-allowed; }
+        .button-group { display: flex; gap: 10px; margin-top: 30px; }
+        .btn { padding: 10px 25px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 14px; transition: 0.3s; }
+        .btn-hoantat { background-color: #28a745; color: white; }
+        .btn-reset { background-color: #ffc107; color: black; }
+        .btn-back { background-color: #6c757d; color: white; }
+        footer { background-color: #e9ecef; color: #6c757d; text-align: center; padding: 15px; font-size: 14px; border-top: 1px solid #dee2e6; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo" onclick="location.href='Admin_Homepage.html'"><i class="fas fa-comments"></i> FB Online</div>
+        <div class="header-right">
+            <span>Chào, <strong id="adminNameDisplay">Admin</strong></span>
+            <button class="btn-header btn-logout" onclick="handleLogout()">Đăng xuất</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <nav>
+            <a href="Admin_Homepage.html"><i class="fas fa-home"></i> Trang chủ</a>
+            <a href="Admin_QuanLy_Lop.html"><i class="fas fa-chalkboard"></i> Lớp</a>
+            <a href="Admin_QuanLy_HocVien.html"><i class="fas fa-user-graduate"></i> Học viên</a>
+            <a href="Admin_QuanLy_Trainer.html" class="active"><i class="fas fa-user-tie"></i> Trainer</a>
+            <a href="Admin_QuanLy_Topic.html"><i class="fas fa-book"></i> Topic</a>
+            <a href="Admin_QuanLy_Template.html"><i class="fas fa-file-alt"></i> Template</a>
+            <a href="Admin_QuanLy_GanTopic.html"><i class="fas fa-link"></i> Gán topic</a>
+            <a href="Admin_QuanLy_HocVienChuaFB.html"><i class="fas fa-user-clock"></i> Học viên chưa FB</a>
+            <a href="Admin_XuatKetQua.html"><i class="fas fa-file-export"></i> Xuất kết quả</a>
+            <a href="Admin_XoaToanBo.html"><i class="fas fa-trash-alt"></i> Xóa toàn bộ</a>
+        </nav>
+
+        <main>
+            <div class="screen-title">Chỉnh sửa trainer</div>
+            <div class="form-group">
+                <label for="maTrainer">Mã trainer</label>
+                <!-- Textbox bị disable để bảo vệ khóa chính tương tự màn hình Lớp [8, 9] -->
+                <input type="text" id="maTrainer" disabled>
+            </div>
+            <div class="form-group">
+                <label for="tenTrainer">Tên trainer</label>
+                <input type="text" id="tenTrainer" placeholder="Nhập tên trainer mới...">
+            </div>
+            <div class="button-group">
+                <button class="btn btn-hoantat" onclick="handleHoanTat()">Hoàn tất</button>
+                <button class="btn btn-reset" onclick="handleReset()">Reset</button>
+                <button class="btn btn-back" onclick="handleBack()">Back</button>
+            </div>
+        </main>
+    </div>
+
+    <footer>© 2024 Hệ thống Feedback Online - Thiết kế cho Quản trị viên. [10]</footer>
+
+    <script>
+        const dbName = "FeedbackOnlineDB";
+        let db;
+        // Lấy mã trainer từ sessionStorage được lưu từ màn hình Quản lý [1, 11]
+        const currentMaTrainer = sessionStorage.getItem("EditMaTrainer");
+
+        window.onload = function() {
+            // Kiểm tra đăng nhập [11]
+            const loggedInUser = sessionStorage.getItem("adminLoggedIn");
+            if (!loggedInUser) {
+                alert("Vui lòng đăng nhập để truy cập hệ thống!");
+                window.location.href = "Admin_Login.html";
+                return;
+            }
+            document.getElementById("adminNameDisplay").innerText = loggedInUser;
+
+            // Kiểm tra tính liên kết: Phải có mã trainer cần sửa [12]
+            if (!currentMaTrainer) {
+                alert("Không xác định được trainer cần chỉnh sửa!");
+                window.location.href = "Admin_QuanLy_Trainer.html";
+                return;
+            }
+
+            const request = indexedDB.open(dbName, 1);
+            request.onsuccess = (event) => {
+                db = event.target.result;
+                loadTrainerData(); // Đổ dữ liệu cũ vào form [12]
+            };
+        };
+
+        // Logic lấy dữ liệu trainer hiện tại từ Database [13]
+        function loadTrainerData() {
+            const transaction = db.transaction(["TRAINER"], "readonly");
+            const store = transaction.objectStore("TRAINER");
+            const request = store.get(currentMaTrainer);
+
+            request.onsuccess = () => {
+                const trainer = request.result;
+                if (trainer) {
+                    document.getElementById('maTrainer').value = trainer.MaTrainer;
+                    document.getElementById('tenTrainer').value = trainer.TenTrainer;
+                }
+            };
+        }
+
+        // Logic cập nhật dữ liệu tương tự màn hình Chỉnh sửa lớp [2, 14, 15]
+        function handleHoanTat() {
+            const tenTrainer = document.getElementById('tenTrainer').value.trim();
+
+            if (!tenTrainer) {
+                alert("Vui lòng nhập đầy đủ Tên trainer!");
+                return;
+            }
+
+            const transaction = db.transaction(["TRAINER"], "readwrite");
+            const store = transaction.objectStore("TRAINER");
+            
+            // Lấy lại dữ liệu cũ để giữ trường Status hiện tại [2]
+            const getRequest = store.get(currentMaTrainer);
+            getRequest.onsuccess = () => {
+                const data = getRequest.result;
+                if (data) {
+                    data.TenTrainer = tenTrainer;
+                    
+                    // Sử dụng put() để ghi đè/cập nhật dựa trên khóa chính [2, 15]
+                    const updateRequest = store.put(data);
+                    updateRequest.onsuccess = () => {
+                        alert("Cập nhật thông tin trainer thành công!");
+                        sessionStorage.removeItem("EditMaTrainer"); // Dọn dẹp session sau khi hoàn thành
+                        window.location.href = "Admin_QuanLy_Trainer.html";
+                    };
+                }
+            };
+        }
+
+        function handleReset() {
+            document.getElementById('tenTrainer').value = '';
+            document.getElementById('tenTrainer').focus(); // [16]
+        }
+
+        function handleBack() {
+            sessionStorage.removeItem("EditMaTrainer"); // [16]
+            window.location.href = "Admin_QuanLy_Trainer.html";
+        }
+
+        function handleLogout() {
+            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+                sessionStorage.removeItem("adminLoggedIn");
+                window.location.href = "Admin_Login.html";
+            }
+        }
+    </script>
+</body>
+</html>

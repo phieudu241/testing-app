@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đánh giá Feedback - Feedback Online</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* CSS đồng nhất hệ thống */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; display: flex; flex-direction: column; min-height: 100vh; background-color: #f4f7f6; }
+
+        /* Header */
+        header { background-color: #007bff; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .logo { font-size: 24px; font-weight: bold; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .btn-logout { background: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+
+        /* Main content */
+        main { flex: 1; padding: 30px; max-width: 1000px; margin: 0 auto; width: 100%; }
+        .topic-name { color: black; font-size: 22px; font-weight: bold; margin-bottom: 10px; }
+        .trainer-name { color: black; font-size: 18px; margin-bottom: 15px; }
+        hr { border: 0; border-top: 1px solid #ccc; margin-bottom: 25px; }
+
+        /* Table định dạng */
+        table { width: 100%; border-collapse: collapse; background-color: white; margin-bottom: 30px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        table th, table td { border: 1px solid #dee2e6; padding: 12px; text-align: left; }
+        table th { background-color: #e9ecef; color: #333; }
+
+        /* Form elements trong table */
+        .select-score { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc; }
+        .input-comment { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc; }
+        .input-error { border: 2px solid red !important; background-color: #fff2f2; }
+
+        /* Submit Button [mô tả query] */
+        .btn-container { text-align: center; }
+        .btn-submit { background-color: #28a745; color: white; padding: 12px 40px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 16px; transition: 0.3s; }
+        .btn-submit:hover { background-color: #218838; }
+
+        /* Footer */
+        footer { background-color: #e9ecef; color: #6c757d; text-align: center; padding: 15px; font-size: 14px; border-top: 1px solid #dee2e6; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo"><i class="fas fa-comments"></i> FB Online</div>
+        <div class="header-right">
+            <span>Chào, <strong id="userNameDisplay">Học viên</strong></span>
+            <button class="btn-logout" onclick="handleLogout()">Đăng xuất</button>
+        </div>
+    </header>
+
+    <main>
+        <div id="topicLabel" class="topic-name">Đang tải tên topic...</div>
+        <div id="trainerLabel" class="trainer-name">Trainer: Đang tải...</div>
+        <hr>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 50px;">ID</th>
+                    <th>Câu hỏi</th>
+                    <th style="width: 120px;">Điểm</th>
+                    <th>Nhận xét chi tiết</th>
+                </tr>
+            </thead>
+            <tbody id="feedbackTableBody">
+                <!-- Dữ liệu câu hỏi sẽ render tại đây -->
+            </tbody>
+        </table>
+
+        <div class="btn-container">
+            <button class="btn-submit" onclick="handleSubmit()">Submit</button>
+        </div>
+    </main>
+
+    <footer>
+        © 2024 Hệ thống Feedback Online - Phiên bản 1.0.0
+    </footer>
+
+    <script>
+        const dbName = "FeedbackOnlineDB";
+        let db;
+
+        // Lấy thông tin từ sessionStorage
+        const maHocVien = sessionStorage.getItem("userLoggedIn");
+        const tenHocVien = sessionStorage.getItem("userFullName");
+        const maLop = sessionStorage.getItem("userMaLop");
+        const currentMaTopic = sessionStorage.getItem("CurrentMaTopic");
+        const currentMaTrainer = sessionStorage.getItem("CurrentMaTrainer");
+
+        window.onload = function() {
+            if (!maHocVien || !currentMaTopic) {
+                window.location.href = "User_Login.html";
+                return;
+            }
+            document.getElementById("userNameDisplay").innerText = tenHocVien;
+
+            const request = indexedDB.open(dbName, 1);
+            request.onsuccess = (event) => {
+                db = event.target.result;
+                loadHeaderInfo();
+                loadQuestions();
+            };
+        };
+
+        // 1. Hiển thị tên Topic và Trainer
+        async function loadHeaderInfo() {
+            const transaction = db.transaction(["TOPIC", "TRAINER"], "readonly");
+
+            transaction.objectStore("TOPIC").get(currentMaTopic).onsuccess = (e) => {
+                if(e.target.result) document.getElementById('topicLabel').innerText = e.target.result.TenTopic;
+            };
+
+            transaction.objectStore("TRAINER").get(currentMaTrainer).onsuccess = (e) => {
+                if(e.target.result) document.getElementById('trainerLabel').innerText = "Trainer: " + e.target.result.TenTrainer;
+            };
+        }
+
+        // 2. Tải danh sách câu hỏi dựa trên Template của lớp
+        async function loadQuestions() {
+            const tableBody = document.getElementById('feedbackTableBody');
+
+            // Lấy MaTemplate từ bảng LOP
+            const lopTransaction = db.transaction(["LOP"], "readonly");
+            const lopData = await new Promise(res => {
+                lopTransaction.objectStore("LOP").get(maLop).onsuccess = e => res(e.target.result);
+            });
+
+            if (!lopData) return;
+
+            // Lấy các câu hỏi thuộc Template đó
+            const cauHoiTransaction = db.transaction(["CAUHOI"], "readonly");
+            const cauHoiStore = cauHoiTransaction.objectStore("CAUHOI");
+            const index = cauHoiStore.index("MaTemplate");
+
+            index.getAll(IDBKeyRange.only(lopData.MaTemplate)).onsuccess = (e) => {
+                const listCauHoi = e.target.result;
+                listCauHoi.forEach((q, index) => {
+                    const row = document.createElement('tr');
+                    row.dataset.maCauHoi = q.MaCauHoi;
+                    row.dataset.minScoreNote = q.DiemToiThieu; // Lưu điểm tối thiểu để check logic [mô tả query]
+
+                    // Tạo combobox điểm từ 1 đến DiemToiDa [mô tả query]
+                    let scoreOptions = '';
+                    for(let i = 1; i <= q.DiemToiDa; i++) {
+                        scoreOptions += `<option value="${i}">${i}</option>`;
+                    }
+
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>${q.TenCauHoi}</td>
+                        <td>
+                            <select class="select-score">${scoreOptions}</select>
+                        </td>
+                        <td>
+                            <input type="text" class="input-comment" placeholder="Nhập nhận xét nếu điểm thấp...">
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            };
+        }
+
+        // 3. Xử lý Submit và Validation [mô tả query, 5, 12]
+        function handleSubmit() {
+            const rows = document.querySelectorAll('#feedbackTableBody tr');
+            const feedbackDetails = [];
+            let isValid = true;
+
+            // Reset lỗi cũ
+            document.querySelectorAll('.input-comment').forEach(el => el.classList.remove('input-error'));
+
+            rows.forEach(row => {
+                const score = parseInt(row.querySelector('.select-score').value);
+                const comment = row.querySelector('.input-comment').value.trim();
+                const minNoteScore = parseInt(row.dataset.minScoreNote);
+
+                // Logic kiểm tra: Nếu điểm < điểm tối thiểu mà không có nhận xét [mô tả query]
+                if (score < minNoteScore && !comment) {
+                    alert("Vui lòng nhập nhận xét");
+                    const commentInput = row.querySelector('.input-comment');
+                    commentInput.classList.add('input-error');
+                    commentInput.focus();
+                    isValid = false;
+                    return;
+                }
+
+                feedbackDetails.push({
+                    MaCauHoi: row.dataset.maCauHoi,
+                    Diem: score,
+                    GhiChu: comment
+                });
+            });
+
+            if (!isValid) return;
+
+            // Lưu vào Database
+            const transaction = db.transaction(["FEEDBACK", "CHITIETFEEDBACK", "LOP"], "readwrite");
+            const maFeedback = "FB" + Date.now();
+
+            // Lấy MaTemplate lần nữa để lưu vào bảng FEEDBACK
+            transaction.objectStore("LOP").get(maLop).onsuccess = (e) => {
+                const maTemplate = e.target.result.MaTemplate;
+
+                // 3.1 Lưu bảng FEEDBACK
+                transaction.objectStore("FEEDBACK").add({
+                    MaFeedback: maFeedback,
+                    MaLop: maLop,
+                    MaTemplate: maTemplate,
+                    MaHocVien: maHocVien,
+                    MaTopic: currentMaTopic,
+                    MaTrainer: currentMaTrainer
+                });
+
+                // 3.2 Lưu bảng CHITIETFEEDBACK
+                const detailStore = transaction.objectStore("CHITIETFEEDBACK");
+                feedbackDetails.forEach(detail => {
+                    detailStore.add({
+                        MaFeedback: maFeedback,
+                        MaCauHoi: detail.MaCauHoi,
+                        Diem: detail.Diem,
+                        GhiChu: detail.GhiChu
+                    });
+                });
+            };
+
+            transaction.oncomplete = () => {
+                alert("Gửi feedback thành công!");
+                window.location.href = "User_Homepage.html"; // Quay về trang chủ [mô tả query]
+            };
+        }
+
+        function handleLogout() {
+            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+                sessionStorage.removeItem("userLoggedIn");
+                window.location.href = "User_Login.html";
+            }
+        }
+    </script>
+</body>
+</html>

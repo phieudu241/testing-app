@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chỉnh sửa học viên - Feedback Online</title>
+    <!-- Sử dụng Font Awesome cho các icon đồng nhất hệ thống -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Tận dụng CSS đồng nhất từ hệ thống */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; display: flex; flex-direction: column; min-height: 100vh; background-color: #f4f7f6; }
+
+        /* Header */
+        header { background-color: #007bff; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .logo { cursor: pointer; font-size: 24px; font-weight: bold; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .btn-header { background: #ffffff; color: #007bff; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-logout { background: #dc3545; color: white; }
+
+        /* Container & Navigation */
+        .container { display: flex; flex: 1; }
+        nav { width: 250px; background-color: #343a40; color: white; min-height: calc(100vh - 110px); padding-top: 20px; }
+        nav a { display: flex; align-items: center; padding: 12px 20px; color: #adb5bd; text-decoration: none; transition: 0.3s; }
+        nav a:hover, nav a.active { background-color: #495057; color: white; }
+        nav i { margin-right: 15px; width: 20px; text-align: center; }
+
+        /* Main Content */
+        main { flex: 1; padding: 40px; background-color: white; margin: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .screen-title { color: black; font-size: 24px; margin-bottom: 30px; font-weight: bold; }
+
+        /* Form elements */
+        .form-group { display: flex; align-items: center; margin-bottom: 25px; gap: 20px; }
+        .form-group label { font-weight: bold; color: black; width: 150px; }
+        .form-group input, .form-group select { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; max-width: 400px; }
+
+        /* Vô hiệu hóa mã học viên để bảo vệ khóa chính */
+        .form-group input:disabled { background-color: #e9ecef; cursor: not-allowed; }
+
+        /* Buttons */
+        .button-group { display: flex; gap: 10px; margin-top: 30px; }
+        .btn { padding: 10px 25px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 14px; transition: 0.3s; }
+        .btn-hoantat { background-color: #28a745; color: white; }
+        .btn-reset { background-color: #ffc107; color: black; }
+        .btn-back { background-color: #6c757d; color: white; }
+
+        /* Footer */
+        footer { background-color: #e9ecef; color: #6c757d; text-align: center; padding: 15px; font-size: 14px; border-top: 1px solid #dee2e6; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo" onclick="location.href='Admin_Homepage.html'">
+            <i class="fas fa-comments"></i> FB Online
+        </div>
+        <div class="header-right">
+            <span>Chào, <strong id="adminNameDisplay">Admin</strong></span>
+            <button class="btn-header btn-logout" onclick="handleLogout()">Đăng xuất</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Sidebar với 10 chức năng, mục Học viên được active -->
+        <nav>
+            <a href="Admin_Homepage.html"><i class="fas fa-home"></i> Trang chủ</a>
+            <a href="Admin_QuanLy_Lop.html"><i class="fas fa-chalkboard"></i> Lớp</a>
+            <a href="Admin_QuanLy_HocVien.html" class="active"><i class="fas fa-user-graduate"></i> Học viên</a>
+            <a href="Admin_QuanLy_Trainer.html"><i class="fas fa-user-tie"></i> Trainer</a>
+            <a href="Admin_QuanLy_Topic.html"><i class="fas fa-book"></i> Topic</a>
+            <a href="Admin_QuanLy_Template.html"><i class="fas fa-file-alt"></i> Template</a>
+            <a href="Admin_QuanLy_GanTopic.html"><i class="fas fa-link"></i> Gán topic</a>
+            <a href="Admin_QuanLy_HocVienChuaFB.html"><i class="fas fa-user-clock"></i> Học viên chưa FB</a>
+            <a href="Admin_XuatKetQua.html"><i class="fas fa-file-export"></i> Xuất kết quả</a>
+            <a href="Admin_XoaToanBo.html"><i class="fas fa-trash-alt"></i> Xóa toàn bộ</a>
+        </nav>
+
+        <main>
+            <div class="screen-title">Chỉnh sửa học viên</div>
+
+            <div class="form-group">
+                <label for="maHocVien">Mã học viên</label>
+                <!-- Textbox Mã học viên bị disable để bảo vệ khóa chính -->
+                <input type="text" id="maHocVien" disabled>
+            </div>
+
+            <div class="form-group">
+                <label for="tenHocVien">Tên học viên</label>
+                <input type="text" id="tenHocVien" placeholder="Nhập tên học viên mới...">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mật khẩu</label>
+                <input type="text" id="password" placeholder="Nhập mật khẩu mới...">
+            </div>
+
+            <div class="form-group">
+                <label for="lopSelect">Lớp</label>
+                <select id="lopSelect">
+                    <option value="">-- Chọn lớp học --</option>
+                </select>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-hoantat" onclick="handleHoanTat()">Hoàn tất</button>
+                <button class="btn btn-reset" onclick="handleReset()">Reset</button>
+                <button class="btn btn-back" onclick="handleBack()">Back</button>
+            </div>
+        </main>
+    </div>
+
+    <footer>
+        © 2024 Hệ thống Feedback Online - Thiết kế cho Quản trị viên. Phiên bản 1.0.0.
+    </footer>
+
+    <script>
+        const dbName = "FeedbackOnlineDB";
+        let db;
+        // Lấy mã học viên cần sửa từ sessionStorage
+        const currentMaHV = sessionStorage.getItem("EditMaHocVien");
+
+        // 1. Kiểm tra đăng nhập và khởi tạo dữ liệu
+        window.onload = function() {
+            const loggedInUser = sessionStorage.getItem("adminLoggedIn");
+            if (!loggedInUser) {
+                alert("Vui lòng đăng nhập để truy cập hệ thống!");
+                window.location.href = "Admin_Login.html";
+                return;
+            }
+            document.getElementById("adminNameDisplay").innerText = loggedInUser;
+
+            if (!currentMaHV) {
+                alert("Không xác định được học viên cần chỉnh sửa!");
+                window.location.href = "Admin_QuanLy_HocVien.html";
+                return;
+            }
+
+            const request = indexedDB.open(dbName, 1);
+            request.onsuccess = (event) => {
+                db = event.target.result;
+                // Load danh sách lớp trước, sau đó mới đổ dữ liệu học viên
+                loadLopList().then(() => {
+                    loadStudentData();
+                });
+            };
+        };
+
+        // 2. Load danh sách Lớp (Status = 1) vào Combobox
+        function loadLopList() {
+            return new Promise((resolve) => {
+                const select = document.getElementById('lopSelect');
+                const transaction = db.transaction(["LOP"], "readonly");
+                const store = transaction.objectStore("LOP");
+                const request = store.getAll();
+
+                request.onsuccess = () => {
+                    const listLop = request.result;
+                    listLop.forEach(lop => {
+                        if (lop.Status === 1) { // Chỉ lấy lớp đang hoạt động
+                            const option = document.createElement('option');
+                            option.value = lop.MaLop;
+                            option.textContent = lop.TenLop; // Hiển thị tên lớp cho Admin chọn
+                            select.appendChild(option);
+                        }
+                    });
+                    resolve();
+                };
+            });
+        }
+
+        // 3. Đổ dữ liệu hiện tại của học viên vào Form
+        function loadStudentData() {
+            const transaction = db.transaction(["HOCVIEN"], "readonly");
+            const store = transaction.objectStore("HOCVIEN");
+            const request = store.get(currentMaHV);
+
+            request.onsuccess = () => {
+                const hv = request.result;
+                if (hv) {
+                    document.getElementById('maHocVien').value = hv.MaHocVien;
+                    document.getElementById('tenHocVien').value = hv.TenHocVien;
+                    document.getElementById('password').value = hv.Password;
+                    document.getElementById('lopSelect').value = hv.MaLop;
+                }
+            };
+        }
+
+        // 4. Hàm Hoàn tất: Cập nhật dữ liệu vào IndexedDB
+        function handleHoanTat() {
+            const tenHV = document.getElementById('tenHocVien').value.trim();
+            const pass = document.getElementById('password').value.trim();
+            const maLop = document.getElementById('lopSelect').value;
+
+            if (!tenHV || !pass || !maLop) {
+                alert("Vui lòng nhập đầy đủ thông tin học viên!");
+                return;
+            }
+
+            const transaction = db.transaction(["HOCVIEN"], "readwrite");
+            const store = transaction.objectStore("HOCVIEN");
+
+            // Lấy lại dữ liệu cũ để giữ trường Status hiện tại
+            const getRequest = store.get(currentMaHV);
+            getRequest.onsuccess = () => {
+                const data = getRequest.result;
+                if (data) {
+                    data.TenHocVien = tenHV;
+                    data.Password = pass;
+                    data.MaLop = maLop;
+
+                    // Sử dụng put() để ghi đè/cập nhật dựa trên khóa chính
+                    const updateRequest = store.put(data);
+                    updateRequest.onsuccess = () => {
+                        alert("Cập nhật thông tin học viên thành công!");
+                        sessionStorage.removeItem("EditMaHocVien"); // Dọn dẹp session sau khi xong
+                        window.location.href = "Admin_QuanLy_HocVien.html";
+                    };
+                }
+            };
+        }
+
+        // 5. Hàm Reset: Xóa trắng các ô nhập liệu (trừ mã học viên)
+        function handleReset() {
+            document.getElementById('tenHocVien').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('lopSelect').selectedIndex = 0;
+            document.getElementById('tenHocVien').focus(); // Tự động focus lại ô tên
+        }
+
+        // 6. Hàm Back: Quay về màn hình quản lý
+        function handleBack() {
+            sessionStorage.removeItem("EditMaHocVien");
+            window.location.href = "Admin_QuanLy_HocVien.html";
+        }
+
+        // 7. Hàm Đăng xuất
+        function handleLogout() {
+            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+                sessionStorage.removeItem("adminLoggedIn");
+                window.location.href = "Admin_Login.html";
+            }
+        }
+    </script>
+</body>
+</html>
