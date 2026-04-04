@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -55,7 +55,7 @@
         </div>
         <div class="header-right">
             <span>Chào, <strong id="adminNameDisplay">Admin</strong></span>
-            <button class="btn-header" onclick="alert('Tính năng đang phát triển')">Đổi mật khẩu</button>
+            <button class="btn-header" onclick="showAlert('Tính năng đang phát triển')">Đổi mật khẩu</button>
             <button class="btn-header btn-logout" onclick="handleLogout()">Đăng xuất</button>
         </div>
     </header>
@@ -103,7 +103,7 @@
         window.onload = function() {
             const loggedInUser = sessionStorage.getItem("adminLoggedIn");
             if (!loggedInUser) {
-                alert("Vui lòng đăng nhập để truy cập hệ thống!");
+                showAlert("Vui lòng đăng nhập để truy cập hệ thống!");
                 window.location.href = "Admin_Login.html";
             } else {
                 document.getElementById("adminNameDisplay").innerText = loggedInUser;
@@ -133,7 +133,7 @@
             const tenTemplate = document.getElementById('templateName').value.trim();
 
             if (!tenTemplate) {
-                alert("Vui lòng nhập tên Template!");
+                showAlert("Vui lòng nhập tên Template!");
                 return;
             }
 
@@ -151,7 +151,7 @@
             const addRequest = store.add(newTemplate);
 
             addRequest.onsuccess = () => {
-                alert("Đã lưu Template thành công! Đang chuyển đến màn hình tạo câu hỏi.");
+                showAlert("Đã lưu Template thành công! Đang chuyển đến màn hình tạo câu hỏi.");
                 // Lưu MaTemplate vừa tạo vào sessionStorage để màn hình câu hỏi có thể lấy dùng
                 sessionStorage.setItem("CurrentMaTemplate", newTemplate.MaTemplate);
                 window.location.href = "Admin_TaoMoi_CauHoi.html";
@@ -159,17 +159,18 @@
 
             addRequest.onerror = (e) => {
                 console.error("Lỗi khi lưu Template:", e.target.error);
-                alert("Có lỗi xảy ra khi lưu dữ liệu.");
+                showAlert("Có lỗi xảy ra khi lưu dữ liệu.");
             };
         }
 
         // 5. Hàm đăng xuất
         function handleLogout() {
-            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            showConfirm("Bạn có chắc chắn muốn đăng xuất?").then(function(confirmed) { if (confirmed) {
                 sessionStorage.removeItem("adminLoggedIn");
                 window.location.href = "Admin_Login.html";
-            }
+            }});
         }
     </script>
+<script src="popup-modal.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -103,7 +103,7 @@
     window.onload = function() {
         // 1. Kiểm tra đăng nhập
         if (!maHocVien) {
-            alert("Vui lòng đăng nhập!");
+            showAlert("Vui lòng đăng nhập!");
             window.location.href = "User_Login.html";
             return;
         }
@@ -186,14 +186,15 @@
     }
 
     function handleLogout() {
-        if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+        showConfirm("Bạn có chắc chắn muốn đăng xuất?").then(function(confirmed) { if (confirmed) {
             sessionStorage.removeItem("userLoggedIn");
             sessionStorage.removeItem("userFullName");
             sessionStorage.removeItem("userMaLop");
             window.location.href = "User_Login.html";
-        }
+        }});
     }
 </script>
 
+<script src="popup-modal.js"></script>
 </body>
 </html>

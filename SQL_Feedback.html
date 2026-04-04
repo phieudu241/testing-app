@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -159,7 +159,7 @@
         // Button 2-6: Sử dụng các Index tương ứng đã được khởi tạo trong DB [14, 15]
         function executeQueryByIndex(indexName, elementId) {
             const val = document.getElementById(elementId).value.trim();
-            if (!val) return alert("Vui lòng nhập giá trị truy vấn!");
+            if (!val) return showAlert("Vui lòng nhập giá trị truy vấn!");
             
             const transaction = db.transaction(["FEEDBACK"], "readonly");
             const store = transaction.objectStore("FEEDBACK");
@@ -174,5 +174,6 @@
         function handleQueryByTemplate() { executeQueryByIndex("MaTemplate", "textbox5"); }
         function handleQueryByHocVien() { executeQueryByIndex("MaHocVien", "textbox6"); }
     </script>
+<script src="popup-modal.js"></script>
 </body>
 </html>

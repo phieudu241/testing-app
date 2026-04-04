@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -32,7 +32,7 @@
         </div>
         <div class="header-right">
             <span>Chào, <strong id="adminNameDisplay">Admin</strong></span>
-            <button class="btn-header" onclick="alert('Tính năng đổi mật khẩu đang phát triển')">Đổi mật khẩu</button>
+            <button class="btn-header" onclick="showAlert('Tính năng đổi mật khẩu đang phát triển')">Đổi mật khẩu</button>
             <button class="btn-header btn-logout" onclick="handleLogout()">Đăng xuất</button>
         </div>
     </header>
@@ -64,7 +64,7 @@
 
             if (!loggedInUser) {
                 // Nếu không tìm thấy thông tin đăng nhập, đẩy về trang login [8]
-                alert("Vui lòng đăng nhập để truy cập hệ thống!");
+                showAlert("Vui lòng đăng nhập để truy cập hệ thống!");
                 window.location.href = "Admin_Login.html";
             } else {
                 // Hiển thị tên Admin đã đăng nhập [8]
@@ -73,12 +73,13 @@
         };
 
         function handleLogout() {
-            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            showConfirm("Bạn có chắc chắn muốn đăng xuất?").then(function(confirmed) { if (confirmed) {
                 // Xóa trạng thái đăng nhập khi thoát [8]
                 sessionStorage.removeItem("adminLoggedIn");
                 window.location.href = "Admin_Login.html"; [1]
-            }
+            }});
         }
     </script>
+    <script src="popup-modal.js"></script>
 </body>
 </html>

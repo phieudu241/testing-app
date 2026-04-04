@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -148,7 +148,7 @@
                 const maxScore = parseFloat(block.querySelector('.max-score').value);
 
                 if (!tenCauHoi || isNaN(minScore) || isNaN(maxScore)) {
-                    alert("Vui lòng nhập đầy đủ thông tin!");
+                    showAlert("Vui lòng nhập đầy đủ thông tin!");
                     isValid = false;
                     return;
                 }
@@ -165,18 +165,19 @@
 
             if (isValid) {
                 transaction.oncomplete = () => {
-                    alert("Cập nhật thành công!");
+                    showAlert("Cập nhật thành công!");
                     window.location.href = "Admin_QuanLy_Template.html";
                 };
             }
         }
 
         function handleLogout() {
-            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            showConfirm("Bạn có chắc chắn muốn đăng xuất?").then(function(confirmed) { if (confirmed) {
                 sessionStorage.removeItem("adminLoggedIn");
                 window.location.href = "Admin_Login.html";
-            }
+            }});
         }
     </script>
+    <script src="popup-modal.js"></script>
 </body>
 </html>

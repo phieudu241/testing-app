@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -142,7 +142,7 @@
                 } else if (adminData.password !== passInp) {
                     showError("Mật khẩu không chính xác!");
                 } else {
-                    alert("Đăng nhập thành công!");
+                    showAlert("Đăng nhập thành công!");
                     // Lưu trạng thái đăng nhập để các màn hình sau kiểm tra quyền [14], [15]
                     sessionStorage.setItem("adminLoggedIn", userInp);
                     window.location.href = "Admin_Homepage.html";
@@ -160,5 +160,6 @@
             window.location.href = "User_Login.html";
         }
     </script>
+    <script src="popup-modal.js"></script>
 </body>
 </html>

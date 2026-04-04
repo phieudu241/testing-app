@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -132,7 +132,7 @@
         // Button 2: Truy vấn theo MaTemplate sử dụng Index [9, 10]
         function handleQueryByTemplate() {
             const val = document.getElementById('textbox2').value.trim();
-            if (!val) return alert("Vui lòng nhập mã Template!");
+            if (!val) return showAlert("Vui lòng nhập mã Template!");
             
             const transaction = db.transaction(["CAUHOI"], "readonly");
             const store = transaction.objectStore("CAUHOI");
@@ -146,7 +146,7 @@
         // Button 3: Tìm kiếm tương đối theo tên câu hỏi (includes)
         function handleQueryByName() {
             const val = document.getElementById('textbox3').value.trim().toLowerCase();
-            if (!val) return alert("Vui lòng nhập nội dung tìm kiếm!");
+            if (!val) return showAlert("Vui lòng nhập nội dung tìm kiếm!");
             
             const transaction = db.transaction(["CAUHOI"], "readonly");
             const store = transaction.objectStore("CAUHOI");
@@ -159,5 +159,6 @@
             };
         }
     </script>
+<script src="popup-modal.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -134,7 +134,7 @@
         }
 
         function handleDelete(maTemplate) {
-            if (confirm("Bạn muốn vô hiệu hóa template này sao?")) {
+            showConfirm("Bạn muốn vô hiệu hóa template này sao?").then(function(confirmed) { if (confirmed) {
                 const transaction = db.transaction(["TEMPLATE"], "readwrite");
                 const store = transaction.objectStore("TEMPLATE");
                 const getReq = store.get(maTemplate);
@@ -142,19 +142,20 @@
                     const data = getReq.result;
                     data.Status = 0; // Xóa ảo để bảo toàn dữ liệu [9]
                     store.put(data).onsuccess = () => {
-                        alert("Đã vô hiệu hóa!");
+                        showAlert("Đã vô hiệu hóa!");
                         loadTemplates();
                     };
                 };
-            }
+            }});
         }
 
         function handleLogout() {
-            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            showConfirm("Bạn có chắc chắn muốn đăng xuất?").then(function(confirmed) { if (confirmed) {
                 sessionStorage.removeItem("adminLoggedIn");
                 window.location.href = "Admin_Login.html";
-            }
+            }});
         }
     </script>
+    <script src="popup-modal.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -199,7 +199,7 @@
                                         .map(cb => cb.value);
 
             if (!maLop || !maTrainer || selectedTopics.length === 0) {
-                alert("Vui lòng chọn đầy đủ Lớp, Trainer và ít nhất một Topic!");
+                showAlert("Vui lòng chọn đầy đủ Lớp, Trainer và ít nhất một Topic!");
                 return;
             }
 
@@ -219,22 +219,23 @@
             });
 
             transaction.oncomplete = () => {
-                alert("Gán topic thành công!");
+                showAlert("Gán topic thành công!");
                 window.location.href = "Admin_QuanLy_GanTopic.html"; // Quay về màn hình danh sách [Mô tả query]
             };
 
             transaction.onerror = (e) => {
                 console.error("Lỗi khi gán topic:", e.target.error);
-                alert("Có lỗi xảy ra khi lưu dữ liệu.");
+                showAlert("Có lỗi xảy ra khi lưu dữ liệu.");
             };
         }
 
         function handleLogout() {
-            if (confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            showConfirm("Bạn có chắc chắn muốn đăng xuất?").then(function(confirmed) { if (confirmed) {
                 sessionStorage.removeItem("adminLoggedIn");
                 window.location.href = "Admin_Login.html";
-            }
+            }});
         }
     </script>
+<script src="popup-modal.js"></script>
 </body>
 </html>

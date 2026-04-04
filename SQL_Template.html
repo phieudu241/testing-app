@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -135,7 +135,7 @@
         function handleQueryById() {
             const searchId = document.getElementById('textbox2').value.trim();
             if (!searchId) {
-                alert("Vui lòng nhập Mã Template vào textbox!");
+                showAlert("Vui lòng nhập Mã Template vào textbox!");
                 return;
             }
 
@@ -147,11 +147,12 @@
                 if (request.result) {
                     renderTable(request.result);
                 } else {
-                    alert("Không tìm thấy Template với mã này.");
+                    showAlert("Không tìm thấy Template với mã này.");
                     document.getElementById('resultBody').innerHTML = '';
                 }
             };
         }
     </script>
+<script src="popup-modal.js"></script>
 </body>
 </html>

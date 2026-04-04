@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -104,7 +104,7 @@
         window.onload = function() {
             const loggedInUser = sessionStorage.getItem("adminLoggedIn");
             if (!loggedInUser) {
-                alert("Vui lòng đăng nhập để truy cập hệ thống!");
+                showAlert("Vui lòng đăng nhập để truy cập hệ thống!");
                 window.location.href = "Admin_Login.html";
                 return;
             }
@@ -151,7 +151,7 @@
 
         // 3. Logic Xóa ảo: Cập nhật Status sang 0 để bảo vệ tính toàn vẹn dữ liệu
         function handleDelete(maTrainer) {
-            if (confirm("Bạn muốn vô hiệu hóa trainer này?")) {
+            showConfirm("Bạn muốn vô hiệu hóa trainer này?").then(function(confirmed) { if (confirmed) {
                 const transaction = db.transaction(["TRAINER"], "readwrite");
                 const store = transaction.objectStore("TRAINER");
                 const getRequest = store.get(maTrainer);
@@ -162,12 +162,12 @@
                         data.Status = 0; // Chuyển sang trạng thái 0 thay vì xóa bản ghi
                         const updateRequest = store.put(data);
                         updateRequest.onsuccess = () => {
-                            alert("Đã vô hiệu hóa trainer thành công!");
+                            showAlert("Đã vô hiệu hóa trainer thành công!");
                             loadTrainerData(); // Làm mới bảng dữ liệu
                         };
                     }
                 };
-            }
+            }});
         }
 
         // 4. Hàm Sửa: Lưu mã vào session và chuyển sang màn hình chỉnh sửa
@@ -178,11 +178,12 @@
 
         // 5. Hàm đăng xuất
         function handleLogout() {
-            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            showConfirm("Bạn có chắc chắn muốn đăng xuất?").then(function(confirmed) { if (confirmed) {
                 sessionStorage.removeItem("adminLoggedIn");
                 window.location.href = "Admin_Login.html";
-            }
+            }});
         }
     </script>
+<script src="popup-modal.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -110,7 +110,7 @@
         window.onload = function() {
             const loggedInUser = sessionStorage.getItem("adminLoggedIn");
             if (!loggedInUser) {
-                alert("Vui lòng đăng nhập để truy cập hệ thống!");
+                showAlert("Vui lòng đăng nhập để truy cập hệ thống!");
                 window.location.href = "Admin_Login.html";
                 return;
             }
@@ -150,7 +150,7 @@
             const maTemplate = document.getElementById('templateSelect').value;
 
             if (!maLop || !tenLop || !maTemplate) {
-                alert("Vui lòng nhập đầy đủ thông tin!");
+                showAlert("Vui lòng nhập đầy đủ thông tin!");
                 return;
             }
 
@@ -166,14 +166,14 @@
 
             const addRequest = store.add(newLop);
             addRequest.onsuccess = () => {
-                alert("Tạo mới lớp thành công!");
+                showAlert("Tạo mới lớp thành công!");
                 window.location.href = "Admin_QuanLy_Lop.html";
             };
             addRequest.onerror = (e) => {
                 if (e.target.error.name === "ConstraintError") {
-                    alert("Mã lớp đã tồn tại, vui lòng kiểm tra lại!");
+                    showAlert("Mã lớp đã tồn tại, vui lòng kiểm tra lại!");
                 } else {
-                    alert("Lỗi khi lưu dữ liệu.");
+                    showAlert("Lỗi khi lưu dữ liệu.");
                 }
             };
         }
@@ -193,11 +193,12 @@
 
         // 6. Đăng xuất
         function handleLogout() {
-            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            showConfirm("Bạn có chắc chắn muốn đăng xuất?").then(function(confirmed) { if (confirmed) {
                 sessionStorage.removeItem("adminLoggedIn");
                 window.location.href = "Admin_Login.html";
-            }
+            }});
         }
     </script>
+<script src="popup-modal.js"></script>
 </body>
 </html>

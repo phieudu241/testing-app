@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -116,7 +116,7 @@
         window.onload = function() {
             const loggedInUser = sessionStorage.getItem("adminLoggedIn");
             if (!loggedInUser) {
-                alert("Vui lòng đăng nhập để truy cập hệ thống!");
+                showAlert("Vui lòng đăng nhập để truy cập hệ thống!");
                 window.location.href = "Admin_Login.html";
                 return;
             }
@@ -157,7 +157,7 @@
             const maLop = document.getElementById('lopSelect').value;
 
             if (!maHV || !tenHV || !pass || !maLop) {
-                alert("Vui lòng nhập đầy đủ thông tin học viên!");
+                showAlert("Vui lòng nhập đầy đủ thông tin học viên!");
                 return;
             }
 
@@ -176,16 +176,16 @@
             const addRequest = store.add(newHocVien);
 
             addRequest.onsuccess = () => {
-                alert("Tạo mới học viên thành công!");
+                showAlert("Tạo mới học viên thành công!");
                 window.location.href = "Admin_QuanLy_HocVien.html";
             };
 
             addRequest.onerror = (e) => {
                 // Kiểm tra trùng khóa chính
                 if (e.target.error.name === "ConstraintError") {
-                    alert("Mã học viên (Account) này đã tồn tại, vui lòng kiểm tra lại!");
+                    showAlert("Mã học viên (Account) này đã tồn tại, vui lòng kiểm tra lại!");
                 } else {
-                    alert("Lỗi khi lưu dữ liệu học viên.");
+                    showAlert("Lỗi khi lưu dữ liệu học viên.");
                 }
             };
         }
@@ -206,11 +206,12 @@
 
         // 6. Hàm Đăng xuất
         function handleLogout() {
-            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            showConfirm("Bạn có chắc chắn muốn đăng xuất?").then(function(confirmed) { if (confirmed) {
                 sessionStorage.removeItem("adminLoggedIn");
                 window.location.href = "Admin_Login.html";
-            }
+            }});
         }
     </script>
+<script src="popup-modal.js"></script>
 </body>
 </html>

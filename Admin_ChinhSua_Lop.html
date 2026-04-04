@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -115,14 +115,14 @@
         window.onload = function() {
             const loggedInUser = sessionStorage.getItem("adminLoggedIn");
             if (!loggedInUser) {
-                alert("Vui lòng đăng nhập để truy cập hệ thống!");
+                showAlert("Vui lòng đăng nhập để truy cập hệ thống!");
                 window.location.href = "Admin_Login.html";
                 return;
             }
             document.getElementById("adminNameDisplay").innerText = loggedInUser;
 
             if (!currentMaLop) {
-                alert("Không xác định được lớp cần chỉnh sửa!");
+                showAlert("Không xác định được lớp cần chỉnh sửa!");
                 window.location.href = "Admin_QuanLy_Lop.html";
                 return;
             }
@@ -182,7 +182,7 @@
             const maTemplate = document.getElementById('templateSelect').value;
 
             if (!tenLop || !maTemplate) {
-                alert("Vui lòng nhập đầy đủ Tên lớp và chọn Template!");
+                showAlert("Vui lòng nhập đầy đủ Tên lớp và chọn Template!");
                 return;
             }
 
@@ -199,7 +199,7 @@
                 // Sử dụng put() để cập nhật bản ghi dựa trên khóa chính MaLop [15, 33]
                 const updateRequest = store.put(data);
                 updateRequest.onsuccess = () => {
-                    alert("Cập nhật thông tin lớp thành công!");
+                    showAlert("Cập nhật thông tin lớp thành công!");
                     sessionStorage.removeItem("EditMaLop"); // Dọn dẹp session
                     window.location.href = "Admin_QuanLy_Lop.html";
                 };
@@ -221,11 +221,12 @@
 
         // 7. Đăng xuất [35-37]
         function handleLogout() {
-            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            showConfirm("Bạn có chắc chắn muốn đăng xuất?").then(function(confirmed) { if (confirmed) {
                 sessionStorage.removeItem("adminLoggedIn");
                 window.location.href = "Admin_Login.html";
-            }
+            }});
         }
     </script>
+    <script src="popup-modal.js"></script>
 </body>
 </html>

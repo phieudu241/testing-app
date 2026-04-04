@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -106,7 +106,7 @@
     window.onload = function() {
         const loggedInUser = sessionStorage.getItem("adminLoggedIn");
         if (!loggedInUser) {
-            alert("Vui lòng đăng nhập!");
+            showAlert("Vui lòng đăng nhập!");
             window.location.href = "Admin_Login.html";
             return;
         }
@@ -180,7 +180,7 @@
 
     // 3. Logic Xóa ảo (Vô hiệu hóa) [Mô tả query, 142, 143]
     function handleDelete(maHV) {
-        if (confirm("Bạn muốn vô hiệu hóa học viên này?")) {
+        showConfirm("Bạn muốn vô hiệu hóa học viên này?").then(function(confirmed) { if (confirmed) {
             const transaction = db.transaction(["HOCVIEN"], "readwrite");
             const store = transaction.objectStore("HOCVIEN");
             const getReq = store.get(maHV);
@@ -189,11 +189,11 @@
                 const data = getReq.result;
                 data.Status = 0; // Xóa ảo
                 store.put(data).onsuccess = () => {
-                    alert("Đã vô hiệu hóa học viên!");
+                    showAlert("Đã vô hiệu hóa học viên!");
                     loadStudentData();
                 };
             };
-        }
+        }});
     }
 
     // 4. Điều hướng sửa học viên
@@ -217,11 +217,12 @@
     }
 
     function handleLogout() {
-        if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+        showConfirm("Bạn có chắc chắn muốn đăng xuất?").then(function(confirmed) { if (confirmed) {
             sessionStorage.removeItem("adminLoggedIn");
             window.location.href = "Admin_Login.html";
-        }
+        }});
     }
 </script>
+<script src="popup-modal.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -135,7 +135,7 @@
         // Button 2: Truy vấn theo MaLop sử dụng Index [13, 14]
         function handleQueryByLop() {
             const val = document.getElementById('textbox2').value.trim();
-            if (!val) return alert("Vui lòng nhập mã lớp!");
+            if (!val) return showAlert("Vui lòng nhập mã lớp!");
             const store = db.transaction(["GANTOPIC"], "readonly").objectStore("GANTOPIC");
             const index = store.index("MaLop");
             index.getAll(val).onsuccess = (e) => renderTable(e.target.result);
@@ -144,7 +144,7 @@
         // Button 3: Truy vấn theo MaTrainer sử dụng Index [13, 14]
         function handleQueryByTrainer() {
             const val = document.getElementById('textbox3').value.trim();
-            if (!val) return alert("Vui lòng nhập mã trainer!");
+            if (!val) return showAlert("Vui lòng nhập mã trainer!");
             const store = db.transaction(["GANTOPIC"], "readonly").objectStore("GANTOPIC");
             const index = store.index("MaTrainer");
             index.getAll(val).onsuccess = (e) => renderTable(e.target.result);
@@ -153,11 +153,12 @@
         // Button 4: Truy vấn theo MaTopic sử dụng Index [13, 14]
         function handleQueryByTopic() {
             const val = document.getElementById('textbox4').value.trim();
-            if (!val) return alert("Vui lòng nhập mã topic!");
+            if (!val) return showAlert("Vui lòng nhập mã topic!");
             const store = db.transaction(["GANTOPIC"], "readonly").objectStore("GANTOPIC");
             const index = store.index("MaTopic");
             index.getAll(val).onsuccess = (e) => renderTable(e.target.result);
         }
     </script>
+<script src="popup-modal.js"></script>
 </body>
 </html>

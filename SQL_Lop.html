@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -152,7 +152,7 @@
         // Button 2: Tìm chính xác theo MaLop [9]
         function handleQueryByMaLop() {
             const val = document.getElementById('textbox2').value.trim();
-            if (!val) { alert("Vui lòng nhập mã lớp!"); return; }
+            if (!val) { showAlert("Vui lòng nhập mã lớp!"); return; }
             const transaction = db.transaction(["LOP"], "readonly");
             const store = transaction.objectStore("LOP");
             store.get(val).onsuccess = (e) => renderTable(e.target.result);
@@ -161,7 +161,7 @@
         // Button 3: Tìm tương đối theo TenLop [10]
         function handleQueryByTenLop() {
             const val = document.getElementById('textbox3').value.trim().toLowerCase();
-            if (!val) { alert("Vui lòng nhập nội dung tên lớp!"); return; }
+            if (!val) { showAlert("Vui lòng nhập nội dung tên lớp!"); return; }
             const transaction = db.transaction(["LOP"], "readonly");
             const store = transaction.objectStore("LOP");
             store.getAll().onsuccess = (e) => {
@@ -175,7 +175,7 @@
         // Button 4: Tìm theo MaTemplate (Sử dụng Index) [11, 12]
         function handleQueryByTemplate() {
             const val = document.getElementById('textbox4').value.trim();
-            if (!val) { alert("Vui lòng nhập mã template!"); return; }
+            if (!val) { showAlert("Vui lòng nhập mã template!"); return; }
             const transaction = db.transaction(["LOP"], "readonly");
             const store = transaction.objectStore("LOP");
             const index = store.index("MaTemplate");
@@ -185,7 +185,7 @@
         // Button 5: Tìm theo Status
         function handleQueryByStatus() {
             const val = document.getElementById('textbox5').value.trim();
-            if (val === "") { alert("Vui lòng nhập status (0 hoặc 1)!"); return; }
+            if (val === "") { showAlert("Vui lòng nhập status (0 hoặc 1)!"); return; }
             const transaction = db.transaction(["LOP"], "readonly");
             const store = transaction.objectStore("LOP");
             store.getAll().onsuccess = (e) => {
@@ -196,5 +196,6 @@
             };
         }
     </script>
+<script src="popup-modal.js"></script>
 </body>
 </html>

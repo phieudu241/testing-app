@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -205,7 +205,7 @@
         }
 
         function handleDeleteRow(id) {
-            if (confirm("Bạn muốn xóa dữ liệu gán này?")) {
+            showConfirm("Bạn muốn xóa dữ liệu gán này?").then(function(confirmed) { if (confirmed) {
                 const transaction = db.transaction(["GANTOPIC"], "readwrite");
                 const store = transaction.objectStore("GANTOPIC");
                 store.get(id).onsuccess = (e) => {
@@ -215,17 +215,17 @@
                         loadGanTopicTable();
                     };
                 };
-            }
+            }});
         }
 
         function handleDeleteAll() {
             const maLop = document.getElementById('lopCombobox').value;
             if (!maLop) {
-                alert("Vui lòng chọn lớp!");
+                showAlert("Vui lòng chọn lớp!");
                 return;
             }
 
-            if (confirm("Bạn có chắc chắn muốn xóa tất cả lệnh gán của lớp này?")) {
+            showConfirm("Bạn có chắc chắn muốn xóa tất cả lệnh gán của lớp này?").then(function(confirmed) { if (confirmed) {
                 const transaction = db.transaction(["GANTOPIC"], "readwrite");
                 const store = transaction.objectStore("GANTOPIC");
                 store.getAll().onsuccess = (e) => {
@@ -235,11 +235,11 @@
                         store.put(item);
                     });
                     transaction.oncomplete = () => {
-                        alert("Đã xóa toàn bộ dữ liệu gán của lớp!");
+                        showAlert("Đã xóa toàn bộ dữ liệu gán của lớp!");
                         loadGanTopicTable();
                     };
                 };
-            }
+            }});
         }
 
         function handleHoanTat() {
@@ -261,17 +261,18 @@
             });
 
             transaction.oncomplete = () => {
-                alert("Đã lưu tất cả thay đổi!");
+                showAlert("Đã lưu tất cả thay đổi!");
                 loadGanTopicTable(); // Vẫn ở lại màn hình này
             };
         }
 
         function handleLogout() {
-            if (confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            showConfirm("Bạn có chắc chắn muốn đăng xuất?").then(function(confirmed) { if (confirmed) {
                 sessionStorage.removeItem("adminLoggedIn");
                 window.location.href = "Admin_Login.html";
-            }
+            }});
         }
     </script>
+    <script src="popup-modal.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -104,7 +104,7 @@
         window.onload = function() {
             const loggedInUser = sessionStorage.getItem("adminLoggedIn");
             if (!loggedInUser) {
-                alert("Vui lòng đăng nhập để truy cập hệ thống!");
+                showAlert("Vui lòng đăng nhập để truy cập hệ thống!");
                 window.location.href = "Admin_Login.html";
                 return;
             }
@@ -149,7 +149,7 @@
 
         // 3. Logic Xóa ảo (Cập nhật Status = 0),
         function handleDelete(maTopic) {
-            if (confirm("Bạn muốn vô hiệu hóa topic này?")) {
+            showConfirm("Bạn muốn vô hiệu hóa topic này?").then(function(confirmed) { if (confirmed) {
                 const transaction = db.transaction(["TOPIC"], "readwrite");
                 const store = transaction.objectStore("TOPIC");
                 const getRequest = store.get(maTopic);
@@ -160,12 +160,12 @@
                         data.Status = 0; // Chuyển trạng thái sang 0 thay vì xóa thật để bảo vệ tính toàn vẹn dữ liệu,
                         const updateRequest = store.put(data);
                         updateRequest.onsuccess = () => {
-                            alert("Đã vô hiệu hóa topic thành công!");
+                            showAlert("Đã vô hiệu hóa topic thành công!");
                             loadTopicData(); // Làm mới lại bảng
                         };
                     }
                 };
-            }
+            }});
         }
 
         // 4. Hàm Sửa (Điều hướng sang màn hình chỉnh sửa)
@@ -177,11 +177,12 @@
 
         // 5. Hàm đăng xuất
         function handleLogout() {
-            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            showConfirm("Bạn có chắc chắn muốn đăng xuất?").then(function(confirmed) { if (confirmed) {
                 sessionStorage.removeItem("adminLoggedIn");
                 window.location.href = "Admin_Login.html";
-            }
+            }});
         }
     </script>
+    <script src="popup-modal.js"></script>
 </body>
 </html>

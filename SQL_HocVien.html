@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -142,18 +142,18 @@
         // Button 2: Tìm theo mã học viên (Khóa chính) [7, 8]
         function handleQueryById() {
             const val = document.getElementById('textbox2').value.trim();
-            if (!val) return alert("Vui lòng nhập mã!");
+            if (!val) return showAlert("Vui lòng nhập mã!");
             const store = db.transaction(["HOCVIEN"], "readonly").objectStore("HOCVIEN");
             store.get(val).onsuccess = (e) => {
                 if (e.target.result) renderTable(e.target.result);
-                else alert("Không tìm thấy!");
+                else showAlert("Không tìm thấy!");
             };
         }
 
         // Button 3: Tìm kiếm tương đối theo tên (Dùng filter JS vì không có Index tên) [User Prompt]
         function handleQueryByName() {
             const val = document.getElementById('textbox3').value.trim().toLowerCase();
-            if (!val) return alert("Vui lòng nhập tên!");
+            if (!val) return showAlert("Vui lòng nhập tên!");
             const store = db.transaction(["HOCVIEN"], "readonly").objectStore("HOCVIEN");
             store.getAll().onsuccess = (e) => {
                 const filtered = e.target.result.filter(hv => hv.TenHocVien.toLowerCase().includes(val));
@@ -164,7 +164,7 @@
         // Button 4: Tìm theo mã lớp (Sử dụng Index MaLop để tối ưu) [9, 10]
         function handleQueryByClass() {
             const val = document.getElementById('textbox4').value.trim();
-            if (!val) return alert("Vui lòng nhập mã lớp!");
+            if (!val) return showAlert("Vui lòng nhập mã lớp!");
             const store = db.transaction(["HOCVIEN"], "readonly").objectStore("HOCVIEN");
             const index = store.index("MaLop");
             index.getAll(val).onsuccess = (e) => renderTable(e.target.result);
@@ -173,7 +173,7 @@
         // Button 5: Tìm theo trạng thái [User Prompt]
         function handleQueryByStatus() {
             const val = parseInt(document.getElementById('textbox5').value);
-            if (isNaN(val)) return alert("Vui lòng nhập trạng thái (0 hoặc 1)!");
+            if (isNaN(val)) return showAlert("Vui lòng nhập trạng thái (0 hoặc 1)!");
             const store = db.transaction(["HOCVIEN"], "readonly").objectStore("HOCVIEN");
             store.getAll().onsuccess = (e) => {
                 const filtered = e.target.result.filter(hv => hv.Status === val);
@@ -181,5 +181,6 @@
             };
         }
     </script>
+<script src="popup-modal.js"></script>
 </body>
 </html>

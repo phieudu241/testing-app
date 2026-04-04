@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -99,7 +99,7 @@
             // Kiểm tra đăng nhập
             const loggedInUser = sessionStorage.getItem("adminLoggedIn");
             if (!loggedInUser) {
-                alert("Vui lòng đăng nhập!");
+                showAlert("Vui lòng đăng nhập!");
                 window.location.href = "Admin_Login.html";
                 return;
             }
@@ -166,7 +166,7 @@
             const selectedTopics = Array.from(document.querySelectorAll('.topic-checkbox:checked')).map(cb => cb.value);
 
             if (!maLop || selectedTopics.length === 0) {
-                alert("Vui lòng chọn lớp và ít nhất một Topic để xuất!");
+                showAlert("Vui lòng chọn lớp và ít nhất một Topic để xuất!");
                 return;
             }
 
@@ -255,11 +255,12 @@
         }
 
         function handleLogout() {
-            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            showConfirm("Bạn có chắc chắn muốn đăng xuất?").then(function(confirmed) { if (confirmed) {
                 sessionStorage.removeItem("adminLoggedIn");
                 window.location.href = "Admin_Login.html";
-            }
+            }});
         }
     </script>
+<script src="popup-modal.js"></script>
 </body>
 </html>

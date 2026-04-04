@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -139,7 +139,7 @@
         // Button 2: Truy vấn theo MaFeedback sử dụng Index [5]
         function handleQueryByFeedback() {
             const val = document.getElementById('textbox2').value.trim();
-            if (!val) return alert("Vui lòng nhập mã feedback!");
+            if (!val) return showAlert("Vui lòng nhập mã feedback!");
             const store = db.transaction(["CHITIETFEEDBACK"], "readonly").objectStore("CHITIETFEEDBACK");
             const index = store.index("MaFeedback");
             index.getAll(val).onsuccess = (e) => renderTable(e.target.result);
@@ -148,7 +148,7 @@
         // Button 3: Truy vấn theo MaCauHoi (Lọc từ danh sách tổng)
         function handleQueryByCauHoi() {
             const val = document.getElementById('textbox3').value.trim();
-            if (!val) return alert("Vui lòng nhập mã câu hỏi!");
+            if (!val) return showAlert("Vui lòng nhập mã câu hỏi!");
             const store = db.transaction(["CHITIETFEEDBACK"], "readonly").objectStore("CHITIETFEEDBACK");
             store.getAll().onsuccess = (e) => {
                 const filtered = e.target.result.filter(item => item.MaCauHoi === val);
@@ -159,7 +159,7 @@
         // Button 4: Tìm kiếm chuỗi tương đối cho Ghi chú (Partial Search)
         function handleQueryByGhiChu() {
             const val = document.getElementById('textbox4').value.toLowerCase().trim();
-            if (!val) return alert("Vui lòng nhập nội dung tìm kiếm!");
+            if (!val) return showAlert("Vui lòng nhập nội dung tìm kiếm!");
             const store = db.transaction(["CHITIETFEEDBACK"], "readonly").objectStore("CHITIETFEEDBACK");
             store.getAll().onsuccess = (e) => {
                 const filtered = e.target.result.filter(item => 
@@ -169,5 +169,6 @@
             };
         }
     </script>
+<script src="popup-modal.js"></script>
 </body>
 </html>

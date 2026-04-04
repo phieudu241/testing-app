@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -178,7 +178,7 @@
 
                 // Logic kiểm tra: Nếu điểm < điểm tối thiểu mà không có nhận xét [mô tả query]
                 if (score < minNoteScore && !comment) {
-                    alert("Vui lòng nhập nhận xét");
+                    showAlert("Vui lòng nhập nhận xét");
                     const commentInput = row.querySelector('.input-comment');
                     commentInput.classList.add('input-error');
                     commentInput.focus();
@@ -226,17 +226,18 @@
             };
 
             transaction.oncomplete = () => {
-                alert("Gửi feedback thành công!");
+                showAlert("Gửi feedback thành công!");
                 window.location.href = "User_Homepage.html"; // Quay về trang chủ [mô tả query]
             };
         }
 
         function handleLogout() {
-            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            showConfirm("Bạn có chắc chắn muốn đăng xuất?").then(function(confirmed) { if (confirmed) {
                 sessionStorage.removeItem("userLoggedIn");
                 window.location.href = "User_Login.html";
-            }
+            }});
         }
     </script>
+<script src="popup-modal.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -108,7 +108,7 @@
         window.onload = function() {
             const loggedInUser = sessionStorage.getItem("adminLoggedIn");
             if (!loggedInUser) {
-                alert("Vui lòng đăng nhập để truy cập hệ thống!");
+                showAlert("Vui lòng đăng nhập để truy cập hệ thống!");
                 window.location.href = "Admin_Login.html";
                 return;
             }
@@ -147,11 +147,11 @@
             const maLopSelected = document.getElementById('lopSelect').value;
 
             if (!fileInp.files) {
-                alert("Vui lòng chọn file CSV!");
+                showAlert("Vui lòng chọn file CSV!");
                 return;
             }
             if (!maLopSelected) {
-                alert("Vui lòng chọn lớp để import!");
+                showAlert("Vui lòng chọn lớp để import!");
                 return;
             }
 
@@ -190,7 +190,7 @@
                 }
 
                 transaction.oncomplete = () => {
-                    alert(`Import hoàn tất! Thành công: ${importCount}, Thất bại (trùng mã): ${errorCount}`);
+                    showAlert(`Import hoàn tất! Thành công: ${importCount}, Thất bại (trùng mã): ${errorCount}`);
                     window.location.href = "Admin_QuanLy_HocVien.html";
                 };
             };
@@ -206,11 +206,12 @@
 
         // 5. Hàm đăng xuất
         function handleLogout() {
-            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            showConfirm("Bạn có chắc chắn muốn đăng xuất?").then(function(confirmed) { if (confirmed) {
                 sessionStorage.removeItem("adminLoggedIn");
                 window.location.href = "Admin_Login.html";
-            }
+            }});
         }
     </script>
+<script src="popup-modal.js"></script>
 </body>
 </html>

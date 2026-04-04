@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -104,7 +104,7 @@
         window.onload = function() {
             const loggedInUser = sessionStorage.getItem("adminLoggedIn"); //
             if (!loggedInUser) {
-                alert("Vui lòng đăng nhập để truy cập hệ thống!");
+                showAlert("Vui lòng đăng nhập để truy cập hệ thống!");
                 window.location.href = "Admin_Login.html";
                 return;
             }
@@ -123,7 +123,7 @@
 
             // Kiểm tra nhập liệu trống
             if (!maTrainer || !tenTrainer) {
-                alert("Vui lòng nhập đầy đủ Mã trainer và Tên trainer!");
+                showAlert("Vui lòng nhập đầy đủ Mã trainer và Tên trainer!");
                 return;
             }
 
@@ -140,16 +140,16 @@
             const addRequest = store.add(newTrainer);
 
             addRequest.onsuccess = () => {
-                alert("Tạo mới trainer thành công!");
+                showAlert("Tạo mới trainer thành công!");
                 window.location.href = "Admin_QuanLy_Trainer.html";
             };
 
             addRequest.onerror = (e) => {
                 // Kiểm tra trùng khóa chính
                 if (e.target.error.name === "ConstraintError") {
-                    alert("Mã trainer đã tồn tại, vui lòng kiểm tra lại!");
+                    showAlert("Mã trainer đã tồn tại, vui lòng kiểm tra lại!");
                 } else {
-                    alert("Lỗi khi lưu dữ liệu.");
+                    showAlert("Lỗi khi lưu dữ liệu.");
                 }
             };
         }
@@ -168,11 +168,12 @@
 
         // 5. Hàm đăng xuất
         function handleLogout() {
-            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            showConfirm("Bạn có chắc chắn muốn đăng xuất?").then(function(confirmed) { if (confirmed) {
                 sessionStorage.removeItem("adminLoggedIn");
                 window.location.href = "Admin_Login.html";
-            }
+            }});
         }
     </script>
+<script src="popup-modal.js"></script>
 </body>
 </html>

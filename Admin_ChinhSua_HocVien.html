@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -122,14 +122,14 @@
         window.onload = function() {
             const loggedInUser = sessionStorage.getItem("adminLoggedIn");
             if (!loggedInUser) {
-                alert("Vui lòng đăng nhập để truy cập hệ thống!");
+                showAlert("Vui lòng đăng nhập để truy cập hệ thống!");
                 window.location.href = "Admin_Login.html";
                 return;
             }
             document.getElementById("adminNameDisplay").innerText = loggedInUser;
 
             if (!currentMaHV) {
-                alert("Không xác định được học viên cần chỉnh sửa!");
+                showAlert("Không xác định được học viên cần chỉnh sửa!");
                 window.location.href = "Admin_QuanLy_HocVien.html";
                 return;
             }
@@ -191,7 +191,7 @@
             const maLop = document.getElementById('lopSelect').value;
 
             if (!tenHV || !pass || !maLop) {
-                alert("Vui lòng nhập đầy đủ thông tin học viên!");
+                showAlert("Vui lòng nhập đầy đủ thông tin học viên!");
                 return;
             }
 
@@ -210,7 +210,7 @@
                     // Sử dụng put() để ghi đè/cập nhật dựa trên khóa chính
                     const updateRequest = store.put(data);
                     updateRequest.onsuccess = () => {
-                        alert("Cập nhật thông tin học viên thành công!");
+                        showAlert("Cập nhật thông tin học viên thành công!");
                         sessionStorage.removeItem("EditMaHocVien"); // Dọn dẹp session sau khi xong
                         window.location.href = "Admin_QuanLy_HocVien.html";
                     };
@@ -234,11 +234,12 @@
 
         // 7. Hàm Đăng xuất
         function handleLogout() {
-            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            showConfirm("Bạn có chắc chắn muốn đăng xuất?").then(function(confirmed) { if (confirmed) {
                 sessionStorage.removeItem("adminLoggedIn");
                 window.location.href = "Admin_Login.html";
-            }
+            }});
         }
     </script>
+    <script src="popup-modal.js"></script>
 </body>
 </html>

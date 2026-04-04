@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -89,7 +89,7 @@
             // Kiểm tra đăng nhập [11]
             const loggedInUser = sessionStorage.getItem("adminLoggedIn");
             if (!loggedInUser) {
-                alert("Vui lòng đăng nhập để truy cập hệ thống!");
+                showAlert("Vui lòng đăng nhập để truy cập hệ thống!");
                 window.location.href = "Admin_Login.html";
                 return;
             }
@@ -97,7 +97,7 @@
 
             // Kiểm tra tính liên kết: Phải có mã trainer cần sửa [12]
             if (!currentMaTrainer) {
-                alert("Không xác định được trainer cần chỉnh sửa!");
+                showAlert("Không xác định được trainer cần chỉnh sửa!");
                 window.location.href = "Admin_QuanLy_Trainer.html";
                 return;
             }
@@ -129,7 +129,7 @@
             const tenTrainer = document.getElementById('tenTrainer').value.trim();
 
             if (!tenTrainer) {
-                alert("Vui lòng nhập đầy đủ Tên trainer!");
+                showAlert("Vui lòng nhập đầy đủ Tên trainer!");
                 return;
             }
 
@@ -146,7 +146,7 @@
                     // Sử dụng put() để ghi đè/cập nhật dựa trên khóa chính [2, 15]
                     const updateRequest = store.put(data);
                     updateRequest.onsuccess = () => {
-                        alert("Cập nhật thông tin trainer thành công!");
+                        showAlert("Cập nhật thông tin trainer thành công!");
                         sessionStorage.removeItem("EditMaTrainer"); // Dọn dẹp session sau khi hoàn thành
                         window.location.href = "Admin_QuanLy_Trainer.html";
                     };
@@ -165,11 +165,12 @@
         }
 
         function handleLogout() {
-            if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+            showConfirm("Bạn có chắc chắn muốn đăng xuất?").then(function(confirmed) { if (confirmed) {
                 sessionStorage.removeItem("adminLoggedIn");
                 window.location.href = "Admin_Login.html";
-            }
+            }});
         }
     </script>
+    <script src="popup-modal.js"></script>
 </body>
 </html>

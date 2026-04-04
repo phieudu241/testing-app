@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -95,7 +95,7 @@
     window.onload = function() {
         const loggedInUser = sessionStorage.getItem("adminLoggedIn");
         if (!loggedInUser) {
-            alert("Vui lòng đăng nhập để truy cập hệ thống!");
+            showAlert("Vui lòng đăng nhập để truy cập hệ thống!");
             window.location.href = "Admin_Login.html";
             return;
         }
@@ -113,7 +113,7 @@
         const currentAdmin = sessionStorage.getItem("adminLoggedIn");
 
         if (!passwordInput) {
-            alert("Vui lòng nhập mật khẩu xác nhận!");
+            showAlert("Vui lòng nhập mật khẩu xác nhận!");
             return;
         }
 
@@ -125,11 +125,11 @@
         getAdminRequest.onsuccess = () => {
             const adminData = getAdminRequest.result;
             if (adminData && adminData.password === passwordInput) {
-                if (confirm("HÀNH ĐỘNG NÀY KHÔNG THỂ KHÔI PHỤC. Bạn có chắc chắn muốn xóa sạch dữ liệu hệ thống?")) {
+                showConfirm("HÀNH ĐỘNG NÀY KHÔNG THỂ KHÔI PHỤC. Bạn có chắc chắn muốn xóa sạch dữ liệu hệ thống?").then(function(confirmed) { if (confirmed) {
                     executePhysicalDelete();
-                }
+                }});
             } else {
-                alert("Mật khẩu không chính xác. Vui lòng thử lại!");
+                showAlert("Mật khẩu không chính xác. Vui lòng thử lại!");
             }
         };
     }
@@ -147,24 +147,25 @@
         });
 
         transaction.oncomplete = () => {
-            alert("Đã xóa toàn bộ dữ liệu thành công (trừ Template, Topic và Trainer)!");
+            showAlert("Đã xóa toàn bộ dữ liệu thành công (trừ Template, Topic và Trainer)!");
             document.getElementById('confirmPassword').value = '';
             window.location.href = "Admin_Homepage.html";
         };
 
         transaction.onerror = (e) => {
             console.error("Lỗi khi xóa dữ liệu:", e.target.error);
-            alert("Có lỗi xảy ra trong quá trình xóa dữ liệu.");
+            showAlert("Có lỗi xảy ra trong quá trình xóa dữ liệu.");
         };
     }
 
     // 4. Hàm đăng xuất
     function handleLogout() {
-        if(confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+        showConfirm("Bạn có chắc chắn muốn đăng xuất?").then(function(confirmed) { if (confirmed) {
             sessionStorage.removeItem("adminLoggedIn");
             window.location.href = "Admin_Login.html";
-        }
+        }});
     }
 </script>
+<script src="popup-modal.js"></script>
 </body>
 </html>
