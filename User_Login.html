@@ -134,7 +134,7 @@
                     showError("Tài khoản của bạn đã bị vô hiệu hóa!");
                 } else {
                     // Đăng nhập thành công
-                    alert("Đăng nhập thành công! Chào mừng " + userData.TenHocVien);
+                    showAlert("Đăng nhập thành công! Chào mừng " + userData.TenHocVien);
 
                     // Lưu trạng thái phiên làm việc cho User
                     sessionStorage.setItem("userLoggedIn", userData.MaHocVien);
@@ -158,5 +158,6 @@
             window.location.href = "Admin_Login.html";
         }
     </script>
+    <script src="popup-modal.js"></script>
 </body>
 </html>
